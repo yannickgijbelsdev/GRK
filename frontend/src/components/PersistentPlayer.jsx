@@ -85,7 +85,7 @@ const PersistentPlayer = () => {
             capped so the subject never spills into the controls strip. */}
         {hasLiveSlots && (
           <div
-            className="pointer-events-none absolute -left-3 md:-left-4 w-28 md:w-44 transition-opacity duration-500 bottom-[5rem] md:bottom-0 h-[8.25rem] md:h-[calc(100%+3.25rem)]"
+            className="player-presenter pointer-events-none absolute -left-3 md:-left-4 w-28 md:w-44 transition-opacity duration-500 bottom-[5rem] md:bottom-0 h-[8.25rem] md:h-[calc(100%+3.25rem)]"
             style={{
               /* Clip the bottom edge at the card border so the translateY
                  on the stack image never shows past the player card, while

@@ -211,3 +211,9 @@ Pixel-perfecte replica van de NPO Blend applicatie, herbrand voor de radiozender
 }
 ```
 Index op `stored_at`. Retentie 28 dagen (auto-purge in poller).
+
+## 2026-06 — Mobiel: duo/trio presentatoren even groot als solo
+- Hero (mobiel): duo/trio krijgen exact solo-hoogte (container query units, `flex-shrink:0`), meer overlap zodat alle gezichten zichtbaar blijven.
+- PersistentPlayer (mobiel): nieuwe wrapper-class `player-presenter`; duo/trio gebruiken dezelfde boost-schaal als solo met overlap.
+- Programmaschema: was al gelijk (gemeten), ongewijzigd.
+- Backlog: desktop sticky player overlapt footer (P2), server.py opsplitsen (P1).
