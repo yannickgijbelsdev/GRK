@@ -219,3 +219,4 @@ Index op `stored_at`. Retentie 28 dagen (auto-purge in poller).
 - Backlog: desktop sticky player overlapt footer (P2), server.py opsplitsen (P1).
 - Speler (mobiel): duo/trio niet meer zijdelings afgekapt (clipPath alleen onderaan, wrapper w-44/w-48, tekst-slot schuift mee: w-[9.25rem]/w-[10.25rem]).
 - Hero (desktop): duo 92%→106% (+translateY 8% tegen afgesneden haar), trio 78%→90%.
+- Speler (desktop): zelfde aanpak als mobiel — duo/trio boost-schaal, geen zijdelingse clip, wrapper md:w-[14.5rem]/md:w-64, tekst-slot md:w-[12.25rem]/md:w-[13.75rem].

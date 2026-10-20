@@ -648,23 +648,34 @@ html { scroll-behavior: smooth; }
   .hero-presenter .presenter-stack[data-count="3"] .presenter-stack-img {
     margin-inline: calc((min(0.3 * 115cqh, (100cqw - 0.28 * 115cqh) / 2) - 115cqh) / 2);
   }
-  .player-presenter .presenter-stack {
-    justify-content: center;
-  }
-  .player-presenter .presenter-stack[data-count] .presenter-stack-img {
-    height: 100%;
-    width: auto;
-    max-width: none;
-    max-height: none;
-    flex-shrink: 0;
-    transform: translateY(25%) scale(1.3);
-    transform-origin: bottom center;
-  }
+}
+
+/* Sticky player: duo/trio use the exact solo boost size, overlap to keep
+   faces visible; wrapper is widened in JSX so nothing is clipped sideways. */
+.player-presenter .presenter-stack {
+  justify-content: center;
+}
+.player-presenter .presenter-stack[data-count] .presenter-stack-img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  flex-shrink: 0;
+  transform: translateY(25%) scale(1.3);
+  transform-origin: bottom center;
+}
+.player-presenter .presenter-stack[data-count="2"] .presenter-stack-img {
+  margin-inline: -2.2rem;
+}
+.player-presenter .presenter-stack[data-count="3"] .presenter-stack-img {
+  margin-inline: -2.9rem;
+}
+@media (min-width: 768px) {
   .player-presenter .presenter-stack[data-count="2"] .presenter-stack-img {
-    margin-inline: -2.2rem;
+    margin-inline: -2.85rem;
   }
   .player-presenter .presenter-stack[data-count="3"] .presenter-stack-img {
-    margin-inline: -2.9rem;
+    margin-inline: -3.75rem;
   }
 }
 
