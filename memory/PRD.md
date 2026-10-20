@@ -217,3 +217,5 @@ Index op `stored_at`. Retentie 28 dagen (auto-purge in poller).
 - PersistentPlayer (mobiel): nieuwe wrapper-class `player-presenter`; duo/trio gebruiken dezelfde boost-schaal als solo met overlap.
 - Programmaschema: was al gelijk (gemeten), ongewijzigd.
 - Backlog: desktop sticky player overlapt footer (P2), server.py opsplitsen (P1).
+- Speler (mobiel): duo/trio niet meer zijdelings afgekapt (clipPath alleen onderaan, wrapper w-44/w-48, tekst-slot schuift mee: w-[9.25rem]/w-[10.25rem]).
+- Hero (desktop): duo 92%→106% (+translateY 8% tegen afgesneden haar), trio 78%→90%.

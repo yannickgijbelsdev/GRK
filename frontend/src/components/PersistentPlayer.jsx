@@ -71,6 +71,9 @@ const PersistentPlayer = () => {
   // overlay width, guaranteeing no overlap / clipping.
   const isPresenterOnStage = hasPresenterImage && isShowView;
   const collapsedOnMobile = isMobile && isScrolling;
+  const slotCount = liveSlots.length;
+  const cutoutWidth = slotCount === 3 ? 'w-48' : slotCount === 2 ? 'w-44' : 'w-28';
+  const slotWidth = slotCount === 3 ? 'w-[10.25rem]' : slotCount === 2 ? 'w-[9.25rem]' : 'w-28';
 
   return (
     <div className="relative max-w-5xl mx-auto px-4 md:px-6">
@@ -85,13 +88,13 @@ const PersistentPlayer = () => {
             capped so the subject never spills into the controls strip. */}
         {hasLiveSlots && (
           <div
-            className="player-presenter pointer-events-none absolute -left-3 md:-left-4 w-28 md:w-44 transition-opacity duration-500 bottom-[5rem] md:bottom-0 h-[8.25rem] md:h-[calc(100%+3.25rem)]"
+            className={`player-presenter pointer-events-none absolute ${slotCount > 1 ? '-left-4' : '-left-3'} md:-left-4 ${cutoutWidth} md:w-44 transition-opacity duration-500 bottom-[5rem] md:bottom-0 h-[8.25rem] md:h-[calc(100%+3.25rem)]`}
             style={{
               /* Clip the bottom edge at the card border so the translateY
                  on the stack image never shows past the player card, while
                  the top overflow (head cutout) remains visible via the
                  generous negative inset above. */
-              clipPath: 'inset(-500px 0 0 0)',
+              clipPath: isMobile && slotCount > 1 ? 'inset(-500px -500px 0 -500px)' : 'inset(-500px 0 0 0)',
               opacity: isShowView && !collapsedOnMobile ? 1 : 0,
             }}
             data-testid="persistent-player-presenter-cutout"
@@ -122,7 +125,7 @@ const PersistentPlayer = () => {
                 for the full presenter cutout — no overlap, no clipping. */}
             <div
               className={`relative flex-shrink-0 h-14 md:h-20 transition-[width] duration-500 ${
-                isPresenterOnStage ? 'w-28 md:w-44' : 'w-14 md:w-20'
+                isPresenterOnStage ? `${slotWidth} md:w-44` : 'w-14 md:w-20'
               }`}
             >
               {/* Rounded square holds the track cover + logo-fallback for presenter-less shows */}

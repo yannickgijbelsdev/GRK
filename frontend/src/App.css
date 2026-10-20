@@ -618,6 +618,17 @@ html { scroll-behavior: smooth; }
 .hero-presenter .presenter-stack[data-count="3"] .presenter-stack-img {
   margin-inline: clamp(-11rem, -16%, -2.75rem);
 }
+/* Desktop hero: duo/trio ~15% larger than the generic stack sizing. */
+@media (min-width: 768px) {
+  .hero-presenter .presenter-stack[data-count="2"] .presenter-stack-img {
+    height: 106%;
+    /* Drop the duo slightly so the taller cutout's hair stays below the clip edge. */
+    transform: translateY(8%);
+  }
+  .hero-presenter .presenter-stack[data-count="3"] .presenter-stack-img {
+    height: 90%;
+  }
+}
 /* Mobile: duo/trio presenters render at exactly the solo size (hero,
    sticky player). Overlap grows so every face stays visible; bodies may
    be clipped at the sides. Hero uses container units: img width = 115cqh. */
