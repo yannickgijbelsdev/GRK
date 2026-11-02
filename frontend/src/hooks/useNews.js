@@ -166,6 +166,7 @@ export const useNewsArticle = (idOrSlug) => {
         fetchList('events-tickets'),
         fetchList('club-genk-on-stage'),
         fetchList('levensloop-genk'),
+        fetchList('sport-op-maandag'),
       ]);
       const slug = slugify(idOrSlug);
       for (const list of candidates) {

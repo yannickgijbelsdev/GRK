@@ -7,6 +7,7 @@ const NEWS_CATEGORIES = [
   { label: 'Levensloop Genk', to: '/nieuws/levensloop-genk' },
   { label: 'Nieuws uit de buurt', to: '/nieuws' },
   { label: 'Social Club', to: '/social-club' },
+  { label: 'Sport op maandag', to: '/sport-op-maandag' },
 ];
 
 const NEWS_PATHS = NEWS_CATEGORIES.map((c) => c.to);

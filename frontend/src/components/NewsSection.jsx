@@ -18,6 +18,7 @@ const NewsSection = ({
   leadingTileSpan = 1,          // How many columns the leading tile spans
   titleAdornment = null,        // ReactNode shown next to the section title
   emptyState = null,            // ReactNode rendered when no articles are available
+  hideWhenEmpty = false,        // Render nothing until articles exist
 }) => {
   const { articles, loading } = useNewsArticles(category);
   // When a leading tile is shown it takes up `leadingTileSpan` cards worth of
@@ -25,6 +26,7 @@ const NewsSection = ({
   const articleLimit = leadingTile ? Math.max(0, limit - leadingTileSpan) : limit;
   const items = articles.slice(0, articleLimit);
   const isEmpty = !loading && items.length === 0 && !leadingTile;
+  if (hideWhenEmpty && items.length === 0 && !leadingTile) return null;
 
   return (
     <section className={`py-16 md:py-20 ${background ? 'bg-[#f0f4fa]' : ''} ${bottomSpacing ? 'page-pad-bottom' : ''}`}>

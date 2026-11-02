@@ -79,6 +79,7 @@ const Footer = () => {
             <Link to="/nieuws" className="hover-pulse text-white">Nieuws uit de buurt</Link>
             <Link to="/club-genk-on-stage" className="hover-pulse text-white">Club Genk On Stage</Link>
             <Link to="/social-club" className="hover-pulse text-white">Social Club</Link>
+            <Link to="/sport-op-maandag" className="hover-pulse text-white">Sport op maandag</Link>
             <Link to="/events-tickets" className="hover-pulse text-white">Events &amp; Tickets</Link>
             <Link to="/programmering" className="hover-pulse text-white">Programma&apos;s</Link>
             <Link to="/gedraaid" className="hover-pulse text-white">Gedraaid</Link>

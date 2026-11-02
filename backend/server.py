@@ -115,6 +115,7 @@ CATEGORY_TO_PATH = {
     "social-club": "social-club",
     "events-tickets": "events-tickets",
     "club-genk-on-stage": "club-genk-on-stage",
+    "sport-op-maandag": "sport-op-maandag",
 }
 SITE_URL = "https://grk.fm"
 DEFAULT_OG_IMAGE = f"{SITE_URL}/assets/grk-logo-fallback.png"
@@ -167,6 +168,11 @@ async def share_article_events(slug: str):
 @app.get("/club-genk-on-stage/{slug}", response_class=HTMLResponse)
 async def share_article_clubgenk(slug: str):
     return await _render_share_html("club-genk-on-stage", slug)
+
+
+@app.get("/sport-op-maandag/{slug}", response_class=HTMLResponse)
+async def share_article_sport(slug: str):
+    return await _render_share_html("sport-op-maandag", slug)
 
 
 async def _render_share_html(kind: str, slug: str):
