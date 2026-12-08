@@ -384,7 +384,7 @@ export const useNowOnAir = (intervalMs = 10000) => {
         // (egress firewall), so each visitor's tab forwards the freshly-seen
         // track to our backend. Idempotent on key, so duplicate reports from
         // multiple users are safe.
-        try {
+        if (process.env.REACT_APP_ENABLE_TRACK_RELAY === 'true') try {
           const base = process.env.REACT_APP_BACKEND_URL || '';
           fetch(`${base}/api/now-playing/report`, {
             method: 'POST',

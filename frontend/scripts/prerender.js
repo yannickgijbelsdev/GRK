@@ -68,7 +68,7 @@ const firstImg = (html) => {
 // 1200×630 jpg. Pipe every og:image through weserv.nl (free image CDN) which
 // converts to jpg and resizes/crops to the canonical Open Graph dimensions.
 const ogImageUrl = (raw) => {
-  if (!raw) return DEFAULT_IMAGE;
+  if (!raw || !/^https?:\/\//i.test(raw)) return DEFAULT_IMAGE;
   if (raw.startsWith(SITE_URL)) return raw; // already on our domain, e.g. the GRK logo fallback
   // weserv.nl needs the full URL including the protocol; encode it for the query string.
   return `https://images.weserv.nl/?url=${encodeURIComponent(raw)}&w=1200&h=630&fit=cover&output=jpg&q=85`;
@@ -108,8 +108,10 @@ const inject = (html, v) => {
     // Replace ALL occurrences of {value} inside the template (some templates
     // emit several tags that share the same value, e.g. og:image+secure_url).
     const rep = tpl.split('{value}').join(val);
-    if (re.test(out)) out = out.replace(re, rep);
-    else out = out.replace('</head>', rep + '\n</head>');
+    // Function replacements so `$&`, `$1`, … inside article text are never
+    // interpreted as String.replace patterns.
+    if (re.test(out)) out = out.replace(re, () => rep);
+    else out = out.replace('</head>', () => rep + '\n</head>');
   }
   return out;
 };
@@ -145,7 +147,7 @@ const main = async () => {
     for (const a of articles) {
       let detail = a;
       try {
-        detail = await get(`${NEWS_API}/articles/${a.id}`);
+        detail = await get(`${NEWS_API}/articles/${encodeURIComponent(a.id)}`);
       } catch (e) {
         // Use the listing record if detail can't be fetched.
       }

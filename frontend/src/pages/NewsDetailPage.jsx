@@ -9,6 +9,7 @@ import LiveBadge from '../components/LiveBadge';
 import CoverImage from '../components/CoverImage';
 import SEO from '../components/SEO';
 import { articleSlugPath } from '../lib/slug';
+import { safeHttpUrl } from '../lib/sanitize';
 
 // Remove the leading hero <img> from the HTML body, but only when it actually
 // matches the article's image_url (otherwise we'd accidentally strip the inline
@@ -189,11 +190,11 @@ const NewsDetailPage = () => {
             const label = `© ${credit}`;
             return (
               <p className="text-[#7d8fa3] text-xs font-medium tracking-wide mb-1.5" data-testid="news-detail-copyright">
-                {attr.source_url ? (
+                {safeHttpUrl(attr.source_url) ? (
                   <a
-                    href={attr.source_url}
+                    href={safeHttpUrl(attr.source_url)}
                     target="_blank"
-                    rel="nofollow noopener"
+                    rel="nofollow noopener noreferrer"
                     className="text-inherit no-underline hover:no-underline"
                   >
                     {label}

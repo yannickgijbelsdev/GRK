@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDaySchedule } from './useSchedule';
+import { safeHttpUrl } from '../lib/sanitize';
 
 const VIDEO_API = 'https://clr.koodh.com/api/videos/public/show';
 
@@ -87,7 +88,7 @@ export const useShowVideo = () => {
         setVideo(null);
       }
       try {
-        const r = await fetch(`${VIDEO_API}/${showId}`, { cache: 'no-store' });
+        const r = await fetch(`${VIDEO_API}/${encodeURIComponent(showId)}`, { cache: 'no-store' });
         if (!r.ok) return; // keep last state on transient failure
         const data = await r.json();
         if (cancelled) return;
@@ -101,7 +102,10 @@ export const useShowVideo = () => {
         const rawUrl = data?.embed_code || '';
         const htmlTop = data?.embed_html || '';
         const htmlNested = data?.endpoint?.embed_html || data?.endpoint?.embed_code || '';
-        const url = rawUrl || extractIframeSrc(htmlTop) || extractIframeSrc(htmlNested) || '';
+        const url = safeHttpUrl(
+          rawUrl || extractIframeSrc(htmlTop) || extractIframeSrc(htmlNested) || '',
+          { httpsOnly: true },
+        );
         if (!url) { setVideo(null); return; }
         setVideo((prev) => {
           // Only replace the video object when something meaningful changed —

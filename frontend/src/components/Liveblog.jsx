@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { sanitizeHtml, safeHttpUrl } from '../lib/sanitize';
 
 /**
  * Liveblog — renders the chronological feed of liveblog entries from the
@@ -10,6 +11,7 @@ import React, { useEffect, useRef, useState } from 'react';
  */
 
 const ARTICLE_API = 'https://clr.koodh.com/api/news/articles';
+const isSafeId = (id) => /^[A-Za-z0-9_-]{1,64}$/.test(String(id || ''));
 
 const fmtTime = (iso) => {
   if (!iso) return '';
@@ -25,7 +27,7 @@ const fmtTime = (iso) => {
 
 // Strip tooltip-leaking `title` / `alt` attributes from any inline <img>.
 const sanitizeBody = (html = '') =>
-  html.replace(/<img\b([^>]*)>/gi, (m, attrs) =>
+  sanitizeHtml(html).replace(/<img\b([^>]*)>/gi, (m, attrs) =>
     '<img' + attrs.replace(/\s(?:title|alt)=(["'])[^"']*\1/gi, '') + '>'
   );
 
@@ -39,7 +41,7 @@ const Liveblog = ({ articleId, initialEntries = [] }) => {
   }, [articleId, initialEntries]);
 
   useEffect(() => {
-    if (!articleId) return undefined;
+    if (!articleId || !isSafeId(articleId)) return undefined;
     let cancelled = false;
     const poll = async () => {
       try {
@@ -101,7 +103,7 @@ const Liveblog = ({ articleId, initialEntries = [] }) => {
               )}
               {(entry.images || []).map((img, i) => (
                 <figure key={`img-${i}`} className="liveblog-figure">
-                  <img src={img.url} alt="" loading="lazy" />
+                  <img src={safeHttpUrl(img.url)} alt="" loading="lazy" />
                   {(img.credit || img.photographer) && (
                     <figcaption>
                       {img.photographer ? `Foto: ${img.photographer}` : ''}
@@ -117,7 +119,7 @@ const Liveblog = ({ articleId, initialEntries = [] }) => {
                     <div
                       key={`v-${i}`}
                       className="liveblog-video-embed"
-                      dangerouslySetInnerHTML={{ __html: v.embed_html }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(v.embed_html) }}
                     />
                   );
                 }
@@ -125,7 +127,7 @@ const Liveblog = ({ articleId, initialEntries = [] }) => {
                   return (
                     <video
                       key={`v-${i}`}
-                      src={v.url}
+                      src={safeHttpUrl(v.url)}
                       controls
                       className="liveblog-video"
                       preload="metadata"

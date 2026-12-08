@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import CustomAudioPlayer from './CustomAudioPlayer';
+import { sanitizeHtml, safeHttpUrl } from '../lib/sanitize';
 
 const AUDIO_TAG_REGEX = /<audio[^>]*>[\s\S]*?<\/audio>|<audio[^>]*\/?>/gi;
 const SRC_REGEX = /(?:src|data-src)=["']([^"']+)["']/i;
@@ -25,7 +26,8 @@ const NewsBody = ({ html, title }) => {
       const tagSrcMatch = tag.match(SRC_REGEX);
       const sourceMatch = tag.match(/<source[^>]+src=["']([^"']+)["']/i);
       const src = (tagSrcMatch && tagSrcMatch[1]) || (sourceMatch && sourceMatch[1]) || '';
-      if (src) result.push({ kind: 'audio', src });
+      const safeSrc = safeHttpUrl(src);
+      if (safeSrc) result.push({ kind: 'audio', src: safeSrc });
 
       lastIndex = match.index + match[0].length;
     }
@@ -48,7 +50,7 @@ const NewsBody = ({ html, title }) => {
           );
         }
         if (!seg.value || !seg.value.trim()) return null;
-        return <div key={`h-${i}`} dangerouslySetInnerHTML={{ __html: seg.value }} />;
+        return <div key={`h-${i}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(seg.value) }} />;
       })}
     </div>
   );
