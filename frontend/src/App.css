@@ -89,16 +89,6 @@
 /* Softly pulsing SVG rings on the hero — each ring gets its own delay so the
    wave visibly propagates outward from the centre. The transform-origin is
    supplied inline (per-ring) to match the SVG's centre. */
-.hero-ring-pulse {
-  transform-box: view-box;
-  animation: heroRingPulse 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-@keyframes heroRingPulse {
-  0%   { transform: scale(1);    opacity: 0.35; }
-  50%  { transform: scale(1.04); opacity: 0.7;  }
-  100% { transform: scale(1);    opacity: 0.35; }
-}
-
 /* Legacy ring (kept for page-header circles) */
 @keyframes blendRing {
   0% { transform: translate(-50%, -50%) scale(0.55); opacity: 0; }
@@ -807,4 +797,49 @@ html { scroll-behavior: smooth; }
 .sticky-show-video-iframe-wrap { width: 100%; height: 100%; }
 @media (max-width: 640px) {
   .sticky-show-video-frame { width: 180px; }
+}
+
+/* Hero snowfall (replaces the pulsing rings) */
+.snowfield {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.snowflake {
+  position: absolute;
+  top: -48px;
+  display: block;
+  will-change: transform;
+  animation-name: snowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.snowflake-inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));
+  animation-name: snowTwinkle, snowSpin;
+  animation-timing-function: ease-in-out, linear;
+  animation-iteration-count: infinite, infinite;
+}
+@keyframes snowFall {
+  0%   { transform: translate3d(0, 0, 0); }
+  25%  { transform: translate3d(var(--sway), max(19vh, 170px), 0); }
+  50%  { transform: translate3d(0, max(38vh, 340px), 0); }
+  75%  { transform: translate3d(calc(var(--sway) * -1), max(57vh, 510px), 0); }
+  100% { transform: translate3d(0, max(76vh, 680px), 0); }
+}
+@keyframes snowTwinkle {
+  from { transform: scale(0.85); }
+  to   { transform: scale(1.1); }
+}
+@keyframes snowSpin {
+  from { rotate: 0deg; }
+  to   { rotate: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowflake, .snowflake-inner { animation: none; }
+  .snowflake { top: var(--y); }
 }

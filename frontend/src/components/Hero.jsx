@@ -7,7 +7,7 @@ import CoverImage from './CoverImage';
 import VinylRecord from './VinylRecord';
 import ShowVideo from './ShowVideo';
 import PresenterStack, { usePresenterSlots } from './PresenterStack';
-import heroRings from '../data/heroRings.json';
+import Snowflakes from './Snowflakes';
 
 const fmtTime = (d) => {
   if (!d) return '';
@@ -73,33 +73,12 @@ const Hero = () => {
           : '600px',
       }}
     >
-      {/* Decorative dark sphere + softly pulsing concentric rings.
-          Each ring uses SMIL to grow/pulse from the inside outward
-          via a staggered animation delay. Hidden while the livestream
-          video is up so the video sits on a clean background. */}
+      {/* Decorative dark sphere + gently falling snowflakes. Hidden while
+          the livestream video is up so the video sits on a clean background. */}
       {!hasVideo && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
           <div className="blend-sphere" />
-          <svg
-            className="absolute inset-0 w-full h-full"
-            viewBox={heroRings.viewBox.join(' ')}
-            preserveAspectRatio="xMidYMid slice"
-          >
-            <g fill="none" stroke="rgba(255,255,255,0.16)" strokeLinecap="round">
-              {heroRings.rings.map((ring, i) => (
-                <g
-                  key={i}
-                  className="hero-ring-pulse"
-                  style={{
-                    animationDelay: `${i * 0.45}s`,
-                    transformOrigin: `${heroRings.cx}px ${heroRings.cy}px`,
-                  }}
-                >
-                  <path d={ring.d} strokeWidth={Math.max(1.4, ring.sw)} transform={`translate(${heroRings.cx} ${heroRings.cy})`} />
-                </g>
-              ))}
-            </g>
-          </svg>
+          <Snowflakes />
         </div>
       )}
 
