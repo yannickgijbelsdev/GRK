@@ -61,15 +61,20 @@ const Hero = () => {
     </Link>
   );
 
+  // Current song as a pill next to the play button, same height, so the
+  // two read as one group instead of a loose block of text.
   const nowPlaying = trackTitle ? (
-    <div className="flex items-center gap-3 min-w-0">
-      <div className="flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden ring-1 ring-white/20" aria-hidden="true">
+    <div
+      className="flex items-center gap-3 min-w-0 rounded-full bg-white/10 ring-1 ring-white/15 pl-2 pr-5 py-2"
+      data-testid="hero-now-playing"
+    >
+      <div className="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden ring-1 ring-white/20" aria-hidden="true">
         <CoverImage src={track.cover} alt={trackTitle} />
       </div>
       <div className="min-w-0">
-        <div className="text-[10px] font-semibold text-white/60">Nu speelt</div>
-        <div className="text-white text-sm md:text-base font-bold leading-tight truncate max-w-[240px]">{trackTitle}</div>
-        <div className="text-white/70 text-xs md:text-sm leading-tight truncate max-w-[240px]">{trackArtist}</div>
+        <div className="text-xs text-white/65 leading-none">Nu speelt</div>
+        <div className="text-white text-sm md:text-base font-bold leading-tight truncate max-w-[220px] mt-1">{trackTitle}</div>
+        <div className="text-white/75 text-xs md:text-sm leading-tight truncate max-w-[220px]">{trackArtist}</div>
       </div>
     </div>
   ) : null;
@@ -159,7 +164,7 @@ const Hero = () => {
             {hostName && (
               <p className="text-white/85 text-lg md:text-2xl mt-3 md:mt-5 font-medium">met {hostName}</p>
             )}
-            <div className="mt-6 md:mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <div className="mt-6 md:mt-10 flex flex-wrap items-center gap-3">
               {playButton}
               <div className="hidden md:block">{nowPlaying}</div>
             </div>
