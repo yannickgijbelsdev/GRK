@@ -102,7 +102,13 @@ const ListenPage = () => {
   return (
     <>
       <SEO title="Luister live" description="Luister live naar GRK, the feelgood station." url="https://grk.fm/luister" />
-      <section className="bg-white text-[#062a4a] min-h-screen">
+      <section
+        className="bg-white text-[#062a4a] min-h-screen flex flex-col"
+        /* --cv: size of the big cover. It shrinks with the window height so
+           the whole player fits without a scrollbar (a scrollbar only
+           appears once "Vorige tracks" is opened). */
+        style={{ '--cv': 'clamp(8rem, calc(100vh - 440px), 20rem)' }}
+      >
         {/* Show on air */}
         <div className="relative">
           <img
@@ -126,16 +132,16 @@ const ListenPage = () => {
         </div>
 
         {/* Previous · now · next */}
-        <div className="max-w-6xl mx-auto px-6 pt-10 md:pt-16 pb-10 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-10 md:gap-16">
+        <div className="flex-1 w-full max-w-6xl mx-auto px-6 py-[3vh] grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center content-center gap-10 md:gap-16">
           {/* Previous song */}
           <div className="hidden md:flex flex-col items-center justify-self-end w-48">
             {previous && (
               <>
                 <SideLabel>Vorige</SideLabel>
-                <div className="relative w-40 h-40">
+                <div className="relative" style={{ width: 'calc(var(--cv) * 0.5)', height: 'calc(var(--cv) * 0.5)' }}>
                   <span className="absolute inset-0 -translate-x-3 translate-y-1.5 rounded-xl bg-[#dde6f1]" aria-hidden="true" />
                   <span className="absolute inset-0 -translate-x-1.5 translate-y-0.5 rounded-xl bg-[#c9d6e6]" aria-hidden="true" />
-                  <div className="relative w-40 h-40 rounded-xl overflow-hidden shadow-lg">
+                  <div className="relative w-full h-full rounded-xl overflow-hidden shadow-lg">
                     <CoverImage src={previous.cover} alt={previous.title || ''} />
                   </div>
                 </div>
@@ -150,15 +156,15 @@ const ListenPage = () => {
           {/* Now playing */}
           <div className="flex flex-col items-center">
             <SideLabel>Nu speelt</SideLabel>
-            <div className="w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden shadow-2xl">
+            <div className="rounded-2xl overflow-hidden shadow-2xl" style={{ width: 'var(--cv)', height: 'var(--cv)' }}>
               <CoverImage src={track.cover} alt={trackTitle} />
             </div>
-            <div className="mt-6 text-center max-w-[22rem]">
-              <h1 className="text-2xl md:text-3xl font-black leading-tight" data-testid="listen-track-title">{trackTitle}</h1>
+            <div className="mt-[min(1.5rem,2.5vh)] text-center max-w-[22rem]">
+              <h1 className="text-2xl md:text-3xl font-black leading-tight line-clamp-2" data-testid="listen-track-title">{trackTitle}</h1>
               <p className="mt-1 text-base md:text-lg text-[#4a6480]">{trackArtist}</p>
             </div>
 
-            <div className="mt-6 flex items-center gap-3 w-72">
+            <div className="mt-[min(1.5rem,2.5vh)] flex items-center gap-3 w-72">
               <button
                 type="button"
                 onClick={toggleMute}
@@ -180,7 +186,7 @@ const ListenPage = () => {
               <Volume2 size={18} className="flex-shrink-0 text-[#2a5d99]" aria-hidden="true" />
             </div>
 
-            <div className="mt-6 flex items-center gap-8">
+            <div className="mt-[min(1.5rem,2.5vh)] flex items-center gap-8">
               <button
                 type="button"
                 onClick={() => setShowHistory((v) => !v)}
@@ -227,7 +233,7 @@ const ListenPage = () => {
             {nextShow && (
               <>
                 <SideLabel>Hierna</SideLabel>
-                <div className="relative w-40 h-40 rounded-xl overflow-hidden shadow-lg bg-[#0a3a6b]">
+                <div className="relative rounded-xl overflow-hidden shadow-lg bg-[#0a3a6b]" style={{ width: 'calc(var(--cv) * 0.5)', height: 'calc(var(--cv) * 0.5)' }}>
                   {nextSlots.length > 0 ? (
                     <PresenterStack slots={nextSlots} className="presenter-stack--inside" />
                   ) : (
