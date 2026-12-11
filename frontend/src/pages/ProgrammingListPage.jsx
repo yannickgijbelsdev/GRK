@@ -163,7 +163,7 @@ const ScheduleRowPresenter = ({ show }) => {
       className="pointer-events-none absolute right-0 top-0 h-[92px] md:h-[108px] w-28 md:w-44 overflow-hidden rounded-tr-2xl"
       aria-hidden="true"
     >
-      <PresenterStack slots={liveSlots} className="presenter-stack--inside" />
+      <PresenterStack slots={liveSlots} className="presenter-stack--inside presenter-stack--padded" />
     </div>
   );
 };

@@ -814,6 +814,7 @@ html { scroll-behavior: smooth; }
 .presenter-stack.presenter-stack--inside {
   justify-content: center;
   overflow: visible;
+  container-type: size; /* cqh = height of the box, used for the overlap */
 }
 .presenter-stack--inside .presenter-stack-img,
 .presenter-stack--inside[data-count="2"] .presenter-stack-img,
@@ -828,8 +829,15 @@ html { scroll-behavior: smooth; }
   transform: translateY(12%);
   transform-origin: bottom center;
 }
-.presenter-stack--inside[data-count="2"] .presenter-stack-img { margin-inline: -1.6rem; }
-.presenter-stack--inside[data-count="3"] .presenter-stack-img { margin-inline: -2.2rem; }
+/* Duo/trio overlap at the shoulders. The cutouts are square with the
+   subject in the middle ~40% of the width; placing each next presenter
+   ~0.34 × image width further makes the shoulders overlap:
+   margin = -(1 - 0.34) / 2 × width. */
+.presenter-stack--inside[data-count="2"] .presenter-stack-img { margin-inline: -33cqh; }
+.presenter-stack--inside[data-count="3"] .presenter-stack-img { margin-inline: -35cqh; }
+/* Schedule rows load the cutouts padded to 14:9 (extra transparent sides). */
+.presenter-stack--padded[data-count="2"] .presenter-stack-img { margin-inline: -61cqh; }
+.presenter-stack--padded[data-count="3"] .presenter-stack-img { margin-inline: -63cqh; }
 
 /* Programma's: pulsing "live" indicator */
 .schedule-live-dot {
@@ -878,14 +886,10 @@ html { scroll-behavior: smooth; }
 @media (min-width: 1440px) {
   .hero-stage { right: calc((100vw - 1440px) / 2); width: 760px; }
 }
-.hero-stage .presenter-stack--inside[data-count="2"] .presenter-stack-img,
-.hero-stage .presenter-stack--inside[data-count="3"] .presenter-stack-img {
-  height: auto;
-  max-height: 100%;
-  flex-shrink: 1;
-}
-.hero-stage .presenter-stack--inside[data-count="2"] .presenter-stack-img { width: 60%; margin-inline: -5%; }
-.hero-stage .presenter-stack--inside[data-count="3"] .presenter-stack-img { width: 44%; margin-inline: -5%; }
+/* Hero duo/trio: a bit smaller than solo so the group fits the stage,
+   overlapping at the shoulders like everywhere else. */
+.hero-stage .presenter-stack--inside[data-count="2"] .presenter-stack-img { height: 82%; margin-inline: -27cqh; }
+.hero-stage .presenter-stack--inside[data-count="3"] .presenter-stack-img { height: 70%; margin-inline: -24.5cqh; }
 @media (max-width: 767px) {
   .hero-stage { height: 60%; }
 }
