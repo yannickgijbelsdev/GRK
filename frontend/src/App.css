@@ -871,8 +871,8 @@ html { scroll-behavior: smooth; }
 @media (min-width: 768px) {
   .hero-stage {
     left: auto;
-    top: 7rem;
-    width: 52%;
+    top: 5.5rem;
+    width: 56%;
     height: auto;
   }
   .hero-vinyl {
@@ -884,12 +884,12 @@ html { scroll-behavior: smooth; }
   }
 }
 @media (min-width: 1440px) {
-  .hero-stage { right: calc((100vw - 1440px) / 2); width: 760px; }
+  .hero-stage { right: calc((100vw - 1440px) / 2); width: 840px; }
 }
-/* Hero duo/trio: a bit smaller than solo so the group fits the stage,
-   overlapping at the shoulders like everywhere else. */
-.hero-stage .presenter-stack--inside[data-count="2"] .presenter-stack-img { height: 82%; margin-inline: -27cqh; }
-.hero-stage .presenter-stack--inside[data-count="3"] .presenter-stack-img { height: 70%; margin-inline: -24.5cqh; }
+/* Hero duo/trio: full stage height (trio slightly smaller), overlapping
+   at the shoulders like everywhere else. */
+.hero-stage .presenter-stack--inside[data-count="2"] .presenter-stack-img { height: 100%; margin-inline: -33cqh; }
+.hero-stage .presenter-stack--inside[data-count="3"] .presenter-stack-img { height: 90%; margin-inline: -31.5cqh; }
 @media (max-width: 767px) {
   .hero-stage { height: 60%; }
 }
