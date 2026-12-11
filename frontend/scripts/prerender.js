@@ -23,6 +23,8 @@ const CATEGORIES = [
   { kind: 'social-club', path: 'social-club' },
   { kind: 'events-tickets', path: 'events-tickets' },
   { kind: 'club-genk-on-stage', path: 'club-genk-on-stage' },
+  { kind: 'sport-op-maandag', path: 'sport-op-maandag' },
+  { kind: 'the-final-countdown', path: 'the-final-countdown' },
 ];
 
 const get = (url) =>

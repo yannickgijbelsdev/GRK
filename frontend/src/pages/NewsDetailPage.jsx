@@ -54,6 +54,9 @@ const deriveContext = (pathname) => {
   if (pathname && pathname.startsWith('/social-club')) {
     return { category: 'social-club', backTo: '/social-club', backLabel: 'Terug naar Social Club', listTitle: 'Meer uit Social Club', section: 'Social Club' };
   }
+  if (pathname && pathname.startsWith('/the-final-countdown')) {
+    return { category: 'the-final-countdown', backTo: '/the-final-countdown', backLabel: 'Terug naar The Final Countdown', listTitle: 'Meer The Final Countdown', section: 'The Final Countdown' };
+  }
   if (pathname && pathname.startsWith('/sport-op-maandag')) {
     return { category: 'sport-op-maandag', backTo: '/sport-op-maandag', backLabel: 'Terug naar Sport op maandag', listTitle: 'Meer Sport op maandag', section: 'Sport op maandag' };
   }

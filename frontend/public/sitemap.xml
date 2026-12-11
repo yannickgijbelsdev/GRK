@@ -16,6 +16,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://grk.fm/the-final-countdown</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://grk.fm/sport-op-maandag</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>

@@ -35,6 +35,15 @@ const HomePage = () => {
         </script>
       </SEO>
       <Hero />
+      {/* Hidden until the category has articles. */}
+      <NewsSection
+        title="The Final Countdown"
+        category="the-final-countdown"
+        basePath="/the-final-countdown"
+        moreLabel="Meer The Final Countdown"
+        hideWhenEmpty
+        dark
+      />
       <NewsSection
         title="Sport op maandag"
         category="sport-op-maandag"

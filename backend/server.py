@@ -151,6 +151,7 @@ CATEGORY_TO_PATH = {
     "events-tickets": "events-tickets",
     "club-genk-on-stage": "club-genk-on-stage",
     "sport-op-maandag": "sport-op-maandag",
+    "the-final-countdown": "the-final-countdown",
 }
 DEFAULT_OG_IMAGE = f"{SITE_URL}/assets/grk-logo-fallback.png"
 MAX_SLUG_LEN = 200
@@ -239,6 +240,11 @@ async def share_article_events(slug: str):
 @app.get("/club-genk-on-stage/{slug}", response_class=HTMLResponse)
 async def share_article_clubgenk(slug: str):
     return await _render_share_html("club-genk-on-stage", slug)
+
+
+@app.get("/the-final-countdown/{slug}", response_class=HTMLResponse)
+async def share_article_finalcountdown(slug: str):
+    return await _render_share_html("the-final-countdown", slug)
 
 
 @app.get("/sport-op-maandag/{slug}", response_class=HTMLResponse)
