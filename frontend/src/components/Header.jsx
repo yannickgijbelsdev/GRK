@@ -67,8 +67,10 @@ const Header = () => {
   ];
 
   const newsActive = NEWS_PATHS.some((p) => location.pathname.startsWith(p));
-  // The player page has a white background, so the bar is always solid there.
-  const solid = scrolled || location.pathname.startsWith('/luister');
+  const solid = scrolled;
+
+  // The player popup (/luister) has no menu or footer.
+  if (location.pathname.startsWith('/luister')) return null;
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${solid ? 'shadow-lg' : ''}`}>

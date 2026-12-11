@@ -4,7 +4,8 @@ import { usePlayer } from '../context/PlayerContext';
 import { useNowOnAir } from '../hooks/useNowOnAir';
 import { useShowVideo } from '../hooks/useShowVideo';
 import { useCurrentSlot } from '../hooks/useCurrentSlot';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { openPlayerPopup } from '../lib/playerPopup';
 import CoverImage from './CoverImage';
 import VinylRecord from './VinylRecord';
 import ShowVideo from './ShowVideo';
@@ -19,6 +20,7 @@ import Snowflakes from './Snowflakes';
  */
 const Hero = () => {
   const { playing, toggle } = usePlayer();
+  const navigate = useNavigate();
   const { show, presenter, track } = useNowOnAir();
   const showVideo = useShowVideo();
   const hasVideo = !!showVideo;
@@ -48,9 +50,11 @@ const Hero = () => {
       <span className="font-bold text-base md:text-lg">Pauzeer</span>
     </button>
   ) : (
-    <Link
-      to="/luister"
-      state={{ autoplay: true }}
+    <button
+      type="button"
+      onClick={() => {
+        if (!openPlayerPopup()) navigate('/luister', { state: { autoplay: true } });
+      }}
       data-testid="hero-play-btn"
       className="inline-flex items-center gap-3 rounded-full bg-white text-[#062a4a] pl-2 pr-6 py-2 shadow-xl hover:scale-[1.03] transition-transform"
     >
@@ -58,7 +62,7 @@ const Hero = () => {
         <Play size={22} fill="white" className="ml-1" />
       </span>
       <span className="font-bold text-base md:text-lg">Luister live</span>
-    </Link>
+    </button>
   );
 
   // Current song as a pill next to the play button, same height, so the

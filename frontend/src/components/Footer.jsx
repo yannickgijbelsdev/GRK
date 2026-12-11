@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Instagram, Facebook, Radio } from 'lucide-react';
 import { useCookieConsent } from '../context/CookieConsentContext';
 
@@ -7,7 +7,11 @@ const HEADING = 'text-white/60 text-sm font-semibold mb-4';
 const SOCIAL = 'w-9 h-9 rounded-full border border-white/25 flex items-center justify-center hover:bg-white/10 transition-colors';
 
 const Footer = () => {
+  const { pathname } = useLocation();
   const { openPreferences } = useCookieConsent();
+  // The player popup (/luister) has no menu or footer.
+  if (pathname.startsWith('/luister')) return null;
+
   return (
     <footer className="relative overflow-hidden text-white" style={{ background: '#062a4a' }}>
       {/* Animated rings — same effect as the header */}

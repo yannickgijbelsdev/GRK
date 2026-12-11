@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { openPlayerPopup } from '../lib/playerPopup';
 import { Play, Pause, Maximize2 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 import { useNowOnAir } from '../hooks/useNowOnAir';
@@ -13,7 +14,16 @@ import PresenterStack, { usePresenterSlots } from './PresenterStack';
  * player and a big play button.
  */
 const PersistentPlayer = () => {
-  const { playing, muted, volume, setVolume, toggle, toggleMute } = usePlayer();
+  const { playing, muted, volume, setVolume, toggle, toggleMute, pause } = usePlayer();
+  const navigate = useNavigate();
+  // Open the player popup; the stream moves there so it never plays twice.
+  const openPlayer = () => {
+    if (openPlayerPopup()) {
+      if (playing) pause();
+    } else {
+      navigate('/luister');
+    }
+  };
   const { show, presenter, track } = useNowOnAir();
   const liveSlots = usePresenterSlots('https://clr.koodh.com/api/rds/grk/presenter-image/');
 
@@ -29,9 +39,10 @@ const PersistentPlayer = () => {
         data-testid="persistent-player"
       >
         {/* Track */}
-        <Link
-          to="/luister"
-          className="flex items-center gap-3 min-w-0 flex-1 rounded-xl hover:bg-[#f0f4fa] transition-colors pr-2"
+        <button
+          type="button"
+          onClick={openPlayer}
+          className="flex items-center gap-3 min-w-0 flex-1 rounded-xl hover:bg-[#f0f4fa] transition-colors pr-2 text-left"
           aria-label="Open de player"
         >
           <div className="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-xl overflow-hidden ring-1 ring-black/5" aria-hidden="true">
@@ -42,7 +53,7 @@ const PersistentPlayer = () => {
             <div className="text-sm md:text-base font-bold leading-tight truncate mt-1">{trackTitle || 'GRK'}</div>
             <div className="text-xs md:text-sm text-[#4a6480] leading-tight truncate">{trackArtist || 'the feelgood station'}</div>
           </div>
-        </Link>
+        </button>
 
         {/* Show on air (desktop) */}
         {showName && (
@@ -69,15 +80,16 @@ const PersistentPlayer = () => {
           <div className="hidden md:block">
             <VolumeControl value={volume} onChange={setVolume} muted={muted} onToggleMute={toggleMute} />
           </div>
-          <Link
-            to="/luister"
+          <button
+            type="button"
+            onClick={openPlayer}
             aria-label="Open de player"
             title="Open de player"
             data-testid="persistent-player-open"
             className="hidden md:flex w-10 h-10 rounded-full items-center justify-center text-[#2a5d99] hover:bg-[#f0f4fa] transition"
           >
             <Maximize2 size={18} />
-          </Link>
+          </button>
           <button
             type="button"
             onClick={toggle}

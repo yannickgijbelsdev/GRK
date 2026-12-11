@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { openInMainWindow } from '../lib/playerPopup';
 import { Play, Pause, Volume1, Volume2, VolumeX, ListMusic, Video, ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import CoverImage from '../components/CoverImage';
@@ -41,9 +42,12 @@ const ListenPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Coming from a "Luister live" button: start the stream right away.
+  // Opened by a "Luister live" button (popup: ?autoplay=1, same tab: state):
+  // start the stream right away. If the browser blocks autoplay, the big
+  // play button is there.
   useEffect(() => {
-    if (location.state && location.state.autoplay) {
+    const fromQuery = new URLSearchParams(location.search).get('autoplay') === '1';
+    if (fromQuery || (location.state && location.state.autoplay)) {
       if (!playing) play();
       navigate(location.pathname, { replace: true, state: null });
     }
@@ -64,11 +68,16 @@ const ListenPage = () => {
   return (
     <>
       <SEO title="Luister live" description="Luister live naar GRK, the feelgood station." url="https://grk.fm/luister" />
-      <section className="bg-white text-[#062a4a] min-h-screen pt-[6.75rem] md:pt-[8.75rem] page-pad-bottom">
+      <section className="bg-white text-[#062a4a] min-h-screen">
         {/* Show on air, as a tab */}
-        <div className="border-b border-[#e4ecf5]">
-          <div className="flex justify-center">
-            <div className="flex items-center gap-3 px-6 md:px-10 pt-3 pb-3 border-b-[3px] border-[#2a5d99] -mb-px max-w-full">
+        <div className="relative border-b border-[#e4ecf5]">
+          <img
+            src="/assets/grk-logo.png"
+            alt="GRK"
+            className="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 h-10 w-10 md:h-12 md:w-12 object-contain"
+          />
+          <div className="flex justify-center pl-16 md:pl-0">
+            <div className="flex items-center gap-3 px-6 md:px-10 pt-4 pb-3 border-b-[3px] border-[#2a5d99] -mb-px max-w-full">
               <div className="relative w-11 h-11 flex-shrink-0 rounded-full overflow-hidden bg-[#f0f4fa]" aria-hidden="true">
                 {liveSlots.length > 0 && <PresenterStack slots={liveSlots} className="presenter-stack--inside" />}
               </div>
@@ -83,7 +92,7 @@ const ListenPage = () => {
         </div>
 
         {/* Previous · now · next */}
-        <div className="max-w-6xl mx-auto px-6 pt-14 md:pt-24 pb-10 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-10 md:gap-16">
+        <div className="max-w-6xl mx-auto px-6 pt-10 md:pt-16 pb-10 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-10 md:gap-16">
           {/* Previous song */}
           <div className="hidden md:flex flex-col items-center justify-self-end w-48">
             {previous && (
@@ -158,21 +167,23 @@ const ListenPage = () => {
                 {playing ? <Pause size={28} fill="currentColor" /> : <Play size={28} fill="currentColor" className="ml-1" />}
               </button>
               {showVideo ? (
-                <Link
-                  to="/"
+                <button
+                  type="button"
+                  onClick={() => openInMainWindow('/')}
                   className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
                 >
                   <Video size={20} />
                   Kijk live
-                </Link>
+                </button>
               ) : (
-                <Link
-                  to="/programmering"
+                <button
+                  type="button"
+                  onClick={() => openInMainWindow('/programmering')}
                   className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
                 >
                   <ArrowRight size={20} />
                   Programma&apos;s
-                </Link>
+                </button>
               )}
             </div>
           </div>
@@ -230,13 +241,14 @@ const ListenPage = () => {
               ))}
             </ol>
             <div className="pl-[4.5rem] md:pl-[6rem] mt-3">
-              <Link
-                to="/programmering"
+              <button
+                type="button"
+                onClick={() => openInMainWindow('/programmering')}
                 className="inline-flex items-center gap-2 rounded-full bg-[#2a5d99] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#0a3a6b] transition"
               >
                 Bekijk de playlist
                 <ArrowRight size={16} />
-              </Link>
+              </button>
             </div>
           </div>
         )}
