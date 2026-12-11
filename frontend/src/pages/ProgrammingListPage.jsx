@@ -393,12 +393,6 @@ const ProgrammingListPage = () => {
                       style={live ? { background: '#0a3a6b' } : undefined}
                     >
                       <div className="flex flex-col justify-center min-h-[92px] md:min-h-[108px] p-4 md:p-5 pr-28 md:pr-44">
-                        {live && (
-                          <span className="inline-flex items-center gap-1.5 self-start mb-1.5 px-2 py-0.5 rounded-full bg-white/15 text-[10px] md:text-[11px] font-bold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#ff5a5a] schedule-live-dot" />
-                            Nu live
-                          </span>
-                        )}
                         <div className={`text-base md:text-xl font-bold leading-tight break-words ${live ? 'text-white' : 'text-[#062a4a]'}`}>
                           {s.show_name}
                         </div>
