@@ -851,7 +851,7 @@ html { scroll-behavior: smooth; }
   .schedule-live-dot { animation: none; }
 }
 
-/* Home header (Qmusic-style full header) */
+/* Home header (full-width header) */
 .hero-stage {
   position: absolute;
   left: 0;
