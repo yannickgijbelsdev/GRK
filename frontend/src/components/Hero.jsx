@@ -85,11 +85,10 @@ const Hero = () => {
 
   return (
     <section
-      className="relative overflow-hidden"
+      className={`relative overflow-hidden ${hasVideo ? '' : 'hero-section'}`}
       style={{
         background: '#0a3a6b',
-        height: hasVideo ? 'auto' : 'min(92vh, 880px)',
-        minHeight: hasVideo ? 'calc(min(92vw, 1280px) * 9 / 16 + 320px)' : '640px',
+        ...(hasVideo ? { height: 'auto', minHeight: 'calc(min(92vw, 1280px) * 9 / 16 + 320px)' } : {}),
       }}
     >
       {/* Background: pulsing rings with tiny snow behind everything */}
@@ -154,8 +153,8 @@ const Hero = () => {
 
       {/* Show info */}
       {!hasVideo && (
-        <div className="relative z-20 h-full max-w-7xl mx-auto px-6 lg:px-10 pt-28 md:pt-0 flex md:items-center pointer-events-none">
-          <div className="w-full md:w-[52%] md:pt-16 pointer-events-auto">
+        <div className="relative z-20 h-full max-w-7xl mx-auto px-6 lg:px-10 pt-28 lg:pt-0 flex lg:items-center pointer-events-none">
+          <div className="w-full lg:w-[52%] lg:pt-16 pointer-events-auto">
             <div className="flex flex-wrap items-center gap-3 mb-4 md:mb-6">
               {slot && <span className="text-white/75 text-base md:text-lg font-semibold tabular-nums">{slot}</span>}
             </div>
@@ -170,7 +169,7 @@ const Hero = () => {
             )}
             <div className="mt-6 md:mt-10 flex flex-wrap items-center gap-3">
               {playButton}
-              <div className="hidden md:block">{nowPlaying}</div>
+              {nowPlaying}
             </div>
           </div>
         </div>

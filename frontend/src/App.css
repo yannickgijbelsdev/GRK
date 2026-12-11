@@ -816,10 +816,21 @@ html { scroll-behavior: smooth; }
   overflow: visible;
   container-type: size; /* cqh = height of the box, used for the overlap */
 }
+/* Image height (--ph) fills the box, but never so big that the group is
+   wider than the box: a narrow box (tablet, phone) scales the presenters
+   down instead of cutting them off at the side. Visible width of a group
+   ≈ height × (1 + 0.34 per extra presenter). */
+.presenter-stack--inside { --ph: min(100cqh, 100cqw); --ov: 0.33; }
+.presenter-stack--inside[data-count="2"] { --ph: min(100cqh, 74cqw); --ov: 0.33; }
+.presenter-stack--inside[data-count="3"] { --ph: min(100cqh, 59cqw); --ov: 0.35; }
+/* Schedule rows load the cutouts padded to 14:9 (extra transparent sides). */
+.presenter-stack--padded[data-count="2"] { --ov: 0.61; }
+.presenter-stack--padded[data-count="3"] { --ov: 0.63; }
+
 .presenter-stack--inside .presenter-stack-img,
 .presenter-stack--inside[data-count="2"] .presenter-stack-img,
 .presenter-stack--inside[data-count="3"] .presenter-stack-img {
-  height: 100%;
+  height: var(--ph);
   width: auto;
   max-width: none;
   max-height: none;
@@ -831,13 +842,11 @@ html { scroll-behavior: smooth; }
 }
 /* Duo/trio overlap at the shoulders. The cutouts are square with the
    subject in the middle ~40% of the width; placing each next presenter
-   ~0.34 × image width further makes the shoulders overlap:
-   margin = -(1 - 0.34) / 2 × width. */
-.presenter-stack--inside[data-count="2"] .presenter-stack-img { margin-inline: -33cqh; }
-.presenter-stack--inside[data-count="3"] .presenter-stack-img { margin-inline: -35cqh; }
-/* Schedule rows load the cutouts padded to 14:9 (extra transparent sides). */
-.presenter-stack--padded[data-count="2"] .presenter-stack-img { margin-inline: -61cqh; }
-.presenter-stack--padded[data-count="3"] .presenter-stack-img { margin-inline: -63cqh; }
+   ~0.34 × image width further makes the shoulders overlap. */
+.presenter-stack--inside[data-count="2"] .presenter-stack-img,
+.presenter-stack--inside[data-count="3"] .presenter-stack-img {
+  margin-inline: calc(var(--ph) * var(--ov) * -1);
+}
 
 /* Programma's: pulsing "live" indicator */
 .schedule-live-dot {
@@ -868,7 +877,7 @@ html { scroll-behavior: smooth; }
   transform: translate(-50%, 38%);
   pointer-events: none;
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .hero-stage {
     left: auto;
     top: 5.5rem;
@@ -891,10 +900,14 @@ html { scroll-behavior: smooth; }
 @media (min-width: 1280px) {
   .hero-vinyl { right: calc((100vw - 1280px) / 2 + 4rem); }
 }
-/* Hero duo/trio: full stage height (trio slightly smaller), overlapping
-   at the shoulders like everywhere else. */
-.hero-stage .presenter-stack--inside[data-count="2"] .presenter-stack-img { height: 100%; margin-inline: -33cqh; }
-.hero-stage .presenter-stack--inside[data-count="3"] .presenter-stack-img { height: 90%; margin-inline: -31.5cqh; }
-@media (max-width: 767px) {
-  .hero-stage { height: 60%; }
+/* Hero trio: slightly smaller than full stage height. */
+.hero-stage .presenter-stack--inside[data-count="3"] { --ph: min(90cqh, 59cqw); }
+@media (max-width: 1023px) {
+  .hero-stage { height: 58%; }
+}
+/* Home header height. Phones and tablets stack the show info above the
+   presenters, so the header is only as tall as that needs. */
+.hero-section { height: min(92vh, 880px); min-height: 640px; }
+@media (max-width: 1023px) {
+  .hero-section { height: min(92vh, calc(70vw + 360px)); min-height: 600px; }
 }
