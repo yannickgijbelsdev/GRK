@@ -89,8 +89,10 @@ const PersistentPlayer = () => {
           </button>
           <button
             type="button"
-            onClick={toggle}
-            aria-label={playing ? 'Pauzeren' : 'Afspelen'}
+            /* Play opens the live player (like "Luister live"); while the
+               stream is playing here, the button pauses it. */
+            onClick={playing ? toggle : openPlayer}
+            aria-label={playing ? 'Pauzeren' : 'Luister live'}
             data-testid="persistent-player-play-btn"
             className="w-14 h-14 md:w-[4.25rem] md:h-[4.25rem] rounded-full bg-[#2a5d99] text-white flex items-center justify-center hover:scale-105 transition-transform"
           >
