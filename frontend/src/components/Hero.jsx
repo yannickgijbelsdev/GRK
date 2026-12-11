@@ -8,6 +8,7 @@ import VinylRecord from './VinylRecord';
 import ShowVideo from './ShowVideo';
 import PresenterStack, { usePresenterSlots } from './PresenterStack';
 import heroRings from '../data/heroRings.json';
+import Snowflakes from './Snowflakes';
 
 const fmtTime = (d) => {
   if (!d) return '';
@@ -100,6 +101,8 @@ const Hero = () => {
               ))}
             </g>
           </svg>
+          {/* Tiny drifting snow — behind the vinyl and presenter (z-5 / z-6) */}
+          <Snowflakes />
         </div>
       )}
 
