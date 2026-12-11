@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Volume2 } from 'lucide-react';
-import CoverImage from './CoverImage';
+import AnimatedCover from './AnimatedCover';
 import LiveBadge from './LiveBadge';
 import { articleDate, useArticleMeta } from '../hooks/useNews';
 import { articleSlugPath } from '../lib/slug';
@@ -18,7 +18,7 @@ const NewsCard = ({ article, compact = false, basePath = '/nieuws' }) => {
     >
       <div className="relative aspect-[2/1] overflow-hidden bg-[#e4ecf5]">
         <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-          <CoverImage src={thumbnail} alt={article.title} />
+          <AnimatedCover article={article} src={thumbnail} alt={article.title} />
         </div>
         <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
           {isLiveblog && <LiveBadge />}

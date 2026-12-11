@@ -6,7 +6,7 @@ import NewsCard from '../components/NewsCard';
 import NewsBody from '../components/NewsBody';
 import Liveblog from '../components/Liveblog';
 import LiveBadge from '../components/LiveBadge';
-import CoverImage from '../components/CoverImage';
+import AnimatedCover from '../components/AnimatedCover';
 import SEO from '../components/SEO';
 import { articleSlugPath } from '../lib/slug';
 import { safeHttpUrl } from '../lib/sanitize';
@@ -178,7 +178,7 @@ const NewsDetailPage = () => {
       <div className="relative -mt-32 md:-mt-40 z-10">
         <div className="max-w-4xl mx-auto px-6 lg:px-10">
           <div className="relative rounded-2xl overflow-hidden shadow-2xl aspect-[16/9] bg-[#062a4a]">
-            <CoverImage src={heroImg} alt={article?.title || ''} />
+            <AnimatedCover article={article} src={heroImg} alt={article?.title || ''} eager />
           </div>
         </div>
       </div>
