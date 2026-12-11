@@ -42,7 +42,6 @@ const HomePage = () => {
         basePath="/the-final-countdown"
         moreLabel="Meer The Final Countdown"
         hideWhenEmpty
-        dark
       />
       <NewsSection
         title="Sport op maandag"
