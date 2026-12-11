@@ -816,13 +816,14 @@ html { scroll-behavior: smooth; }
   overflow: visible;
   container-type: size; /* cqh = height of the box, used for the overlap */
 }
-/* Image height (--ph) fills the box, but never so big that the group is
+/* Image height (--ph) fills the box, but never so big that the people are
    wider than the box: a narrow box (tablet, phone) scales the presenters
-   down instead of cutting them off at the side. Visible width of a group
-   ≈ height × (1 + 0.34 per extra presenter). */
-.presenter-stack--inside { --ph: min(100cqh, 100cqw); --ov: 0.33; }
-.presenter-stack--inside[data-count="2"] { --ph: min(100cqh, 74cqw); --ov: 0.33; }
-.presenter-stack--inside[data-count="3"] { --ph: min(100cqh, 59cqw); --ov: 0.35; }
+   down instead of cutting them off at the side. With arms crossed a person
+   is ~0.7 × the photo height wide, so a group is about height × (0.7 +
+   0.34 per extra presenter) wide; the limits below keep a little room. */
+.presenter-stack--inside { --ph: min(100cqh, 140cqw); --ov: 0.33; }
+.presenter-stack--inside[data-count="2"] { --ph: min(100cqh, 92cqw); --ov: 0.33; }
+.presenter-stack--inside[data-count="3"] { --ph: min(100cqh, 72cqw); --ov: 0.35; }
 /* Schedule rows load the cutouts padded to 14:9 (extra transparent sides). */
 .presenter-stack--padded[data-count="2"] { --ov: 0.61; }
 .presenter-stack--padded[data-count="3"] { --ov: 0.63; }
@@ -901,7 +902,7 @@ html { scroll-behavior: smooth; }
   .hero-vinyl { right: calc((100vw - 1280px) / 2 + 4rem); }
 }
 /* Hero trio: slightly smaller than full stage height. */
-.hero-stage .presenter-stack--inside[data-count="3"] { --ph: min(90cqh, 59cqw); }
+.hero-stage .presenter-stack--inside[data-count="3"] { --ph: min(90cqh, 72cqw); }
 @media (max-width: 1023px) {
   .hero-stage { height: 58%; }
 }
