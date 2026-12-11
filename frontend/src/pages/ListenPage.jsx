@@ -74,16 +74,16 @@ const ListenPage = () => {
           <img
             src="/assets/grk-logo.png"
             alt="GRK"
-            className="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 h-10 w-10 md:h-12 md:w-12 object-contain"
+            className="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 h-12 w-12 md:h-16 md:w-16 object-contain"
           />
           <div className="flex justify-center pl-16 md:pl-0">
-            <div className="flex items-center gap-3 px-6 md:px-10 pt-4 pb-3 max-w-full">
-              <div className="relative w-11 h-11 flex-shrink-0 rounded-full overflow-hidden bg-[#f0f4fa]" aria-hidden="true">
+            <div className="flex items-center gap-4 px-6 md:px-10 pt-5 pb-3 max-w-full">
+              <div className="relative w-14 h-14 md:w-16 md:h-16 flex-shrink-0 rounded-full overflow-hidden bg-[#f0f4fa]" aria-hidden="true">
                 {liveSlots.length > 0 && <PresenterStack slots={liveSlots} className="presenter-stack--inside" />}
               </div>
               <div className="min-w-0">
-                <div className="font-bold leading-tight truncate" data-testid="listen-show-name">{showName}</div>
-                <div className="text-xs md:text-sm text-[#4a6480] leading-tight truncate">
+                <div className="text-lg md:text-xl font-bold leading-tight truncate" data-testid="listen-show-name">{showName}</div>
+                <div className="text-sm md:text-base text-[#4a6480] leading-tight truncate mt-0.5">
                   {[hostName && `met ${hostName}`, slot].filter(Boolean).join(' · ')}
                 </div>
               </div>
