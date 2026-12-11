@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sentenceCase } from '../lib/text';
-import { cachedCover, coverKey, fetchCover } from '../lib/covers';
+import { cachedCover, coverKey, fetchCover, subscribeCovers } from '../lib/covers';
 
 // Server-side source of truth for "Gedraaid". The FastAPI backend runs a
 // 10s poller against clr.koodh.com and persists every new track to Mongo,
@@ -22,10 +22,15 @@ export const useRecentPlays = () => {
     let cancelled = false;
 
     const enrich = (list) => {
-      return list.map((t) => {
+      let changed = false;
+      const next = list.map((t) => {
+        if (t.cover) return t;
         const cached = cachedCover(t.artist, t.title);
-        return cached ? { ...t, cover: cached } : t;
+        if (!cached) return t;
+        changed = true;
+        return { ...t, cover: cached };
       });
+      return changed ? next : list;
     };
 
     const backfillCovers = async (list) => {
@@ -81,11 +86,17 @@ export const useRecentPlays = () => {
     };
 
     load();
+    // Covers found elsewhere (another window, the now-playing lookup) show
+    // up here right away instead of after a reload.
+    const unsubscribe = subscribeCovers(() => {
+      if (!cancelled) setTracks((current) => enrich(current));
+    });
     const id = setInterval(load, REFRESH_MS);
     const onVis = () => { if (document.visibilityState === 'visible') load(); };
     document.addEventListener('visibilitychange', onVis);
     return () => {
       cancelled = true;
+      unsubscribe();
       clearInterval(id);
       document.removeEventListener('visibilitychange', onVis);
     };

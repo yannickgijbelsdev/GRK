@@ -17,6 +17,25 @@ const fmtClock = (iso) => {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
+const playKey = (t) => `${(t.artist || '').toLowerCase()}|${(t.title || '').toLowerCase()}`;
+const timeOf = (t) => { const v = new Date(t.time).getTime(); return Number.isFinite(v) ? v : 0; };
+
+// Newest first, one entry per play (same song within 3 minutes = one play);
+// keeps whichever copy has a cover.
+const mergePlays = (a = [], b = []) => {
+  const all = [...a, ...b].filter((t) => t && t.title).sort((x, y) => timeOf(y) - timeOf(x));
+  const out = [];
+  for (const t of all) {
+    const dup = out.find((o) => playKey(o) === playKey(t) && Math.abs(timeOf(o) - timeOf(t)) < 3 * 60 * 1000);
+    if (dup) {
+      if (!dup.cover && t.cover) dup.cover = t.cover;
+      continue;
+    }
+    out.push({ ...t });
+  }
+  return out;
+};
+
 const SideLabel = ({ children }) => (
   <div className="text-xs font-semibold text-[#7b8fa6] mb-3 text-center">{children}</div>
 );
@@ -29,7 +48,7 @@ const SideLabel = ({ children }) => (
  */
 const ListenPage = () => {
   const { playing, toggle, play, autoplay, muted, toggleMute, volume, setVolume } = usePlayer();
-  const { show, presenter, track } = useNowOnAir();
+  const { show, presenter, track, history: seenHere } = useNowOnAir();
   const { tracks } = useRecentPlays();
   const showVideo = useShowVideo();
   const slot = useCurrentSlot();
@@ -71,7 +90,10 @@ const ListenPage = () => {
   const showName = show || 'GRK';
   const hostName = presenter.name || '';
   const current = `${(track.artist || '').toLowerCase()}|${(track.title || '').toLowerCase()}`;
-  const history = tracks.filter(
+  // Previous songs: the server's list plus the songs this window saw change
+  // live, so "Vorige" moves on the moment a new song starts (no reload, and
+  // not dependent on the server having stored it yet).
+  const history = mergePlays(seenHere, tracks).filter(
     (t) => `${(t.artist || '').toLowerCase()}|${(t.title || '').toLowerCase()}` !== current,
   );
   const previous = history[0];
