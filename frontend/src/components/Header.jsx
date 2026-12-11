@@ -67,7 +67,8 @@ const Header = () => {
   ];
 
   const newsActive = NEWS_PATHS.some((p) => location.pathname.startsWith(p));
-  const solid = scrolled;
+  // The player page has a white background, so the bar is always solid there.
+  const solid = scrolled || location.pathname.startsWith('/luister');
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${solid ? 'shadow-lg' : ''}`}>

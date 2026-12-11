@@ -27,3 +27,15 @@ export const useCurrentSlot = () => {
 };
 
 export default useCurrentSlot;
+
+// The next show today (after the current one), with its time slot.
+export const useNextShow = () => {
+  const now = new Date();
+  const { shows } = useDateSchedule(todayIso(), DAY_IDS[now.getDay()]);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const next = shows.find((s) => {
+    const a = toMinutes(s.start_time);
+    return a != null && a > nowMin;
+  });
+  return next ? { ...next, slot: `${fmtSlot(next.start_time)} – ${fmtSlot(next.end_time)}` } : null;
+};

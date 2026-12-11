@@ -1,16 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Play, Pause, Volume2, VolumeX, ArrowRight } from 'lucide-react';
+import { Play, Pause, Volume1, Volume2, VolumeX, ListMusic, Video, ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import CoverImage from '../components/CoverImage';
-import Snowflakes from '../components/Snowflakes';
-import VinylRecord from '../components/VinylRecord';
 import PresenterStack, { usePresenterSlots } from '../components/PresenterStack';
-import heroRings from '../data/heroRings.json';
 import { usePlayer } from '../context/PlayerContext';
 import { useNowOnAir } from '../hooks/useNowOnAir';
 import { useRecentPlays } from '../hooks/useRecentPlays';
-import { useCurrentSlot } from '../hooks/useCurrentSlot';
+import { useShowVideo } from '../hooks/useShowVideo';
+import { useCurrentSlot, useNextShow } from '../hooks/useCurrentSlot';
 
 const fmtClock = (iso) => {
   const d = new Date(iso);
@@ -18,17 +16,28 @@ const fmtClock = (iso) => {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
+const SideLabel = ({ children }) => (
+  <div className="text-xs font-semibold text-[#7b8fa6] mb-3 text-center">{children}</div>
+);
+
 /**
- * Full-screen live player (/luister), in the spirit of a commercial radio
- * web player: a big stage with the show and its presenters, a control bar
- * with the current song and the play button, and the last played tracks.
+ * Live player (/luister), laid out like a commercial radio web player:
+ * the show on air as a tab at the top, the previous song on the left, the
+ * current song big in the middle with volume and play, and the next show on
+ * the right. "Vorige tracks" unfolds the last played songs.
  */
 const ListenPage = () => {
   const { playing, toggle, play, muted, toggleMute, volume, setVolume } = usePlayer();
   const { show, presenter, track } = useNowOnAir();
   const { tracks } = useRecentPlays();
+  const showVideo = useShowVideo();
   const slot = useCurrentSlot();
+  const nextShow = useNextShow();
   const liveSlots = usePresenterSlots('https://clr.koodh.com/api/rds/grk/presenter-image/');
+  const nextSlots = usePresenterSlots(
+    nextShow?.id ? `https://clr.koodh.com/api/rds/show/${nextShow.id}/presenter-image/` : null,
+  );
+  const [showHistory, setShowHistory] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -46,92 +55,74 @@ const ListenPage = () => {
   const showName = show || 'GRK';
   const hostName = presenter.name || '';
   const current = `${(track.artist || '').toLowerCase()}|${(track.title || '').toLowerCase()}`;
-  const lastPlayed = tracks
-    .filter((t) => `${(t.artist || '').toLowerCase()}|${(t.title || '').toLowerCase()}` !== current)
-    .slice(0, 8);
+  const history = tracks.filter(
+    (t) => `${(t.artist || '').toLowerCase()}|${(t.title || '').toLowerCase()}` !== current,
+  );
+  const previous = history[0];
   const pct = Math.round((muted ? 0 : volume) * 100);
-  const hasPresenter = liveSlots.length > 0;
 
   return (
     <>
       <SEO title="Luister live" description="Luister live naar GRK, the feelgood station." url="https://grk.fm/luister" />
-      <section className="relative bg-[#062a4a] text-white">
-        {/* Stage */}
-        <div className="relative overflow-hidden bg-[#0a3a6b]" style={{ height: 'min(74vh, 760px)', minHeight: '560px' }}>
-          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-            <svg className="absolute inset-0 w-full h-full" viewBox={heroRings.viewBox.join(' ')} preserveAspectRatio="xMidYMid slice">
-              <g fill="none" stroke="rgba(255,255,255,0.14)" strokeLinecap="round">
-                {heroRings.rings.map((ring, i) => (
-                  <g
-                    key={i}
-                    className="hero-ring-pulse"
-                    style={{ animationDelay: `${i * 0.45}s`, transformOrigin: `${heroRings.cx}px ${heroRings.cy}px` }}
-                  >
-                    <path d={ring.d} strokeWidth={Math.max(1.4, ring.sw)} transform={`translate(${heroRings.cx} ${heroRings.cy})`} />
-                  </g>
-                ))}
-              </g>
-            </svg>
-            <Snowflakes count={45} seed={3301} />
-          </div>
-
-          {hasPresenter ? (
-            <div className="hero-stage z-[6]" aria-hidden="true">
-              <PresenterStack slots={liveSlots} className="presenter-stack--inside" />
-            </div>
-          ) : (
-            <div className="hero-vinyl z-[5]" aria-hidden="true">
-              <VinylRecord cover={track.cover} alt={trackTitle} style={{ width: 'min(46vh, 440px, 70vw)', height: 'min(46vh, 440px, 70vw)' }} />
-            </div>
-          )}
-
-          <div className="relative z-20 h-full max-w-7xl mx-auto px-6 lg:px-10 pt-28 md:pt-0 flex md:items-center pointer-events-none">
-            <div className="w-full md:w-[50%] md:pt-10">
-              {slot && <div className="text-white/75 text-base md:text-lg font-semibold tabular-nums">{slot}</div>}
-              <h1
-                className="mt-2 text-white font-black tracking-tight leading-[0.95] break-words"
-                style={{ fontSize: 'clamp(2.5rem, 6.4vw, 6.25rem)' }}
-                data-testid="listen-show-name"
-              >
-                {showName}
-              </h1>
-              {hostName && <p className="text-white/85 text-lg md:text-2xl mt-3 md:mt-4 font-medium">met {hostName}</p>}
+      <section className="bg-white text-[#062a4a] min-h-screen pt-[6.75rem] md:pt-[8.75rem] page-pad-bottom">
+        {/* Show on air, as a tab */}
+        <div className="border-b border-[#e4ecf5]">
+          <div className="flex justify-center">
+            <div className="flex items-center gap-3 px-6 md:px-10 pt-3 pb-3 border-b-[3px] border-[#2a5d99] -mb-px max-w-full">
+              <div className="relative w-11 h-11 flex-shrink-0 rounded-full overflow-hidden bg-[#f0f4fa]" aria-hidden="true">
+                {liveSlots.length > 0 && <PresenterStack slots={liveSlots} className="presenter-stack--inside" />}
+              </div>
+              <div className="min-w-0">
+                <div className="font-bold leading-tight truncate" data-testid="listen-show-name">{showName}</div>
+                <div className="text-xs md:text-sm text-[#4a6480] leading-tight truncate">
+                  {[hostName && `met ${hostName}`, slot].filter(Boolean).join(' · ')}
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Control bar, overlapping the bottom of the stage */}
-        <div className="relative z-30 max-w-6xl mx-auto px-4 md:px-6 -mt-14 md:-mt-16">
-          <div className="bg-white text-[#062a4a] rounded-3xl shadow-2xl ring-1 ring-black/5 p-3 md:p-4 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-6">
-            <div className="flex items-center gap-3 md:gap-4 min-w-0">
-              <div className="w-14 h-14 md:w-20 md:h-20 flex-shrink-0 rounded-2xl overflow-hidden ring-1 ring-black/5">
-                <CoverImage src={track.cover} alt={trackTitle} />
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs md:text-sm text-[#7b8fa6] leading-none">Nu speelt</div>
-                <div className="mt-1 text-base md:text-2xl font-black leading-tight truncate" data-testid="listen-track-title">{trackTitle}</div>
-                <div className="text-sm md:text-lg text-[#4a6480] leading-tight truncate">{trackArtist}</div>
-              </div>
+        {/* Previous · now · next */}
+        <div className="max-w-6xl mx-auto px-6 pt-14 md:pt-24 pb-10 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-10 md:gap-16">
+          {/* Previous song */}
+          <div className="hidden md:flex flex-col items-center justify-self-end w-48">
+            {previous && (
+              <>
+                <SideLabel>Vorige</SideLabel>
+                <div className="relative w-40 h-40">
+                  <span className="absolute inset-0 -translate-x-3 translate-y-1.5 rounded-xl bg-[#dde6f1]" aria-hidden="true" />
+                  <span className="absolute inset-0 -translate-x-1.5 translate-y-0.5 rounded-xl bg-[#c9d6e6]" aria-hidden="true" />
+                  <div className="relative w-40 h-40 rounded-xl overflow-hidden shadow-lg">
+                    <CoverImage src={previous.cover} alt={previous.title || ''} />
+                  </div>
+                </div>
+                <div className="mt-4 text-center min-w-0 w-full">
+                  <div className="font-bold leading-tight truncate">{previous.title}</div>
+                  <div className="text-sm text-[#4a6480] truncate">{previous.artist}</div>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Now playing */}
+          <div className="flex flex-col items-center">
+            <SideLabel>Nu speelt</SideLabel>
+            <div className="w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden shadow-2xl">
+              <CoverImage src={track.cover} alt={trackTitle} />
+            </div>
+            <div className="mt-6 text-center max-w-[22rem]">
+              <h1 className="text-2xl md:text-3xl font-black leading-tight" data-testid="listen-track-title">{trackTitle}</h1>
+              <p className="mt-1 text-base md:text-lg text-[#4a6480]">{trackArtist}</p>
             </div>
 
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label={playing ? 'Pauzeren' : 'Afspelen'}
-              data-testid="listen-play-btn"
-              className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-[#2a5d99] text-white flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
-            >
-              {playing ? <Pause size={30} fill="currentColor" /> : <Play size={30} fill="currentColor" className="ml-1.5" />}
-            </button>
-
-            <div className="hidden md:flex items-center justify-end gap-3">
+            <div className="mt-6 flex items-center gap-3 w-72">
               <button
                 type="button"
                 onClick={toggleMute}
                 aria-label={muted ? 'Geluid aan' : 'Geluid uit'}
-                className="w-10 h-10 rounded-full flex items-center justify-center text-[#2a5d99] hover:bg-[#f0f4fa] transition"
+                className="w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center text-[#2a5d99] hover:bg-[#f0f4fa] transition"
               >
-                {muted || volume === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}
+                {muted || volume === 0 ? <VolumeX size={18} /> : <Volume1 size={18} />}
               </button>
               <input
                 type="range"
@@ -140,56 +131,115 @@ const ListenPage = () => {
                 value={pct}
                 onChange={(e) => setVolume(Number(e.target.value) / 100)}
                 aria-label="Volume"
-                className="grk-volume-slider w-40"
+                className="grk-volume-slider flex-1"
                 style={{ '--pct': `${pct}%` }}
               />
+              <Volume2 size={18} className="flex-shrink-0 text-[#2a5d99]" aria-hidden="true" />
             </div>
+
+            <div className="mt-6 flex items-center gap-8">
+              <button
+                type="button"
+                onClick={() => setShowHistory((v) => !v)}
+                aria-expanded={showHistory}
+                className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
+                data-testid="listen-history-toggle"
+              >
+                <ListMusic size={20} />
+                Vorige tracks
+              </button>
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={playing ? 'Pauzeren' : 'Afspelen'}
+                data-testid="listen-play-btn"
+                className="w-16 h-16 md:w-[4.5rem] md:h-[4.5rem] rounded-full bg-[#2a5d99] text-white flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
+              >
+                {playing ? <Pause size={28} fill="currentColor" /> : <Play size={28} fill="currentColor" className="ml-1" />}
+              </button>
+              {showVideo ? (
+                <Link
+                  to="/"
+                  className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
+                >
+                  <Video size={20} />
+                  Kijk live
+                </Link>
+              ) : (
+                <Link
+                  to="/programmering"
+                  className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
+                >
+                  <ArrowRight size={20} />
+                  Programma&apos;s
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* Next show */}
+          <div className="hidden md:flex flex-col items-center justify-self-start w-48">
+            {nextShow && (
+              <>
+                <SideLabel>Hierna</SideLabel>
+                <div className="relative w-40 h-40 rounded-xl overflow-hidden shadow-lg bg-[#0a3a6b]">
+                  {nextSlots.length > 0 ? (
+                    <PresenterStack slots={nextSlots} className="presenter-stack--inside" />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center p-4 text-center text-white font-black text-lg leading-tight">
+                      {nextShow.show_name}
+                    </div>
+                  )}
+                </div>
+                <div className="mt-4 text-center min-w-0 w-full">
+                  <div className="font-bold leading-tight truncate">{nextShow.show_name}</div>
+                  <div className="text-sm text-[#4a6480] truncate tabular-nums">{nextShow.slot}</div>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Last played — timeline like the programme schedule */}
-        <div className="max-w-3xl mx-auto px-6 pt-14 pb-20">
-          <h2 className="text-2xl md:text-3xl font-black mb-6">Net gedraaid</h2>
-          {lastPlayed.length === 0 ? (
-            <p className="text-white/70 text-sm">De playlist wordt opgehaald…</p>
-          ) : (
-            <ol data-testid="listen-last-played">
-              {lastPlayed.map((t, i) => (
+        {/* Previous tracks — timeline like the programme schedule */}
+        {showHistory && (
+          <div className="max-w-2xl mx-auto px-6 pb-16" data-testid="listen-last-played">
+            <ol>
+              {history.slice(0, 10).map((t, i) => (
                 <li key={`${t.time}-${i}`} className="relative flex gap-3 md:gap-5 pb-3">
-                  <div className="w-12 md:w-16 flex-shrink-0 pt-5 text-right text-sm md:text-base font-bold tabular-nums">
+                  <div className="w-12 md:w-14 flex-shrink-0 pt-5 text-right text-sm font-bold tabular-nums">
                     {fmtClock(t.time)}
                   </div>
                   <div className="relative w-3 flex-shrink-0 flex justify-center" aria-hidden="true">
-                    <span className="absolute top-0 bottom-0 w-px bg-white/20" />
+                    <span className="absolute top-0 bottom-0 w-px bg-[#d3deea]" />
                     <span
                       className={`relative mt-6 w-3 h-3 rounded-full border-2 ${
-                        i === 0 ? 'bg-white border-white' : 'bg-[#062a4a] border-white/50'
+                        i === 0 ? 'bg-[#2a5d99] border-[#2a5d99]' : 'bg-white border-[#9fb4cb]'
                       }`}
                     />
                   </div>
-                  <div className="flex-1 min-w-0 flex items-center gap-4 rounded-2xl bg-white p-3 pr-5 shadow-sm">
-                    <div className="w-12 h-12 md:w-14 md:h-14 flex-shrink-0 rounded-xl overflow-hidden" aria-hidden="true">
+                  <div className="flex-1 min-w-0 flex items-center gap-4 rounded-2xl bg-[#f0f4fa] p-3 pr-5">
+                    <div className="w-12 h-12 flex-shrink-0 rounded-xl overflow-hidden" aria-hidden="true">
                       <CoverImage src={t.cover} alt={t.title || ''} />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-base md:text-lg font-bold text-[#062a4a] leading-tight truncate">{t.title}</div>
-                      <div className="text-sm md:text-base text-[#4a6480] leading-tight truncate">{t.artist}</div>
+                      <div className="font-bold leading-tight truncate">{t.title}</div>
+                      <div className="text-sm text-[#4a6480] leading-tight truncate">{t.artist}</div>
                     </div>
                   </div>
                 </li>
               ))}
             </ol>
-          )}
-          <div className="pl-[4.5rem] md:pl-[6.5rem] mt-3">
-            <Link
-              to="/programmering"
-              className="inline-flex items-center gap-2 rounded-full bg-white text-[#062a4a] px-5 py-2.5 text-sm font-semibold hover:bg-white/90 transition"
-            >
-              Bekijk de playlist
-              <ArrowRight size={16} />
-            </Link>
+            <div className="pl-[4.5rem] md:pl-[6rem] mt-3">
+              <Link
+                to="/programmering"
+                className="inline-flex items-center gap-2 rounded-full bg-[#2a5d99] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#0a3a6b] transition"
+              >
+                Bekijk de playlist
+                <ArrowRight size={16} />
+              </Link>
+            </div>
           </div>
-        </div>
+        )}
       </section>
     </>
   );
