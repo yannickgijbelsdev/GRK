@@ -9,7 +9,7 @@ import { openPlayerPopup } from '../lib/playerPopup';
 import CoverImage from './CoverImage';
 import VinylRecord from './VinylRecord';
 import ShowVideo from './ShowVideo';
-import PresenterStack, { usePresenterSlots } from './PresenterStack';
+import PresenterStack, { usePresenterSlotsState } from './PresenterStack';
 import heroRings from '../data/heroRings.json';
 import Snowflakes from './Snowflakes';
 
@@ -26,9 +26,11 @@ const Hero = () => {
   const hasVideo = !!showVideo;
   const slot = useCurrentSlot();
 
-  const liveSlots = usePresenterSlots('https://clr.koodh.com/api/rds/grk/presenter-image/');
+  // `ready` = the presenter photos have been checked; until then show
+  // neither the record nor the presenters, so nothing swaps in and out.
+  const { slots: liveSlots, ready: slotsReady } = usePresenterSlotsState('https://clr.koodh.com/api/rds/grk/presenter-image/');
   const hasPresenterImg = !hasVideo && liveSlots.length > 0;
-  const showVinyl = !hasVideo && presenter.checked && !hasPresenterImg;
+  const showVinyl = !hasVideo && presenter.checked && slotsReady && !hasPresenterImg;
 
   const showName = show || '';
   const hostName = presenter.name || '';

@@ -21,7 +21,8 @@ const toProxied = (rawUrl, bust, width, padHorizontal = false) => {
   return `${base}&w=${canvasW}&h=${canvasH}&fit=contain&cbg=none`;
 };
 
-const probeCache = new Map(); // url → boolean
+const probeCache = new Map(); // url → { ok, sig }
+const NO = { ok: false, sig: '-' };
 const ALPHA_OPAQUE_THRESHOLD = 32;
 // Blank placeholder slots render as a near-transparent image. A real
 // presenter cutout fills easily >15% of its pixels; the empty slot stays
@@ -37,16 +38,16 @@ const probeImage = (url) =>
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onerror = () => {
-      probeCache.set(url, false);
-      resolve(false);
+      probeCache.set(url, NO);
+      resolve(NO);
     };
     img.onload = () => {
       try {
         const w = img.naturalWidth;
         const h = img.naturalHeight;
         if (!w || !h) {
-          probeCache.set(url, false);
-          return resolve(false);
+          probeCache.set(url, NO);
+          return resolve(NO);
         }
         // Downsample to at most 64px wide for the alpha sample — fast
         // enough to run in microseconds even on mobile Safari.
@@ -60,16 +61,22 @@ const probeImage = (url) =>
         ctx.drawImage(img, 0, 0, cw, ch);
         const { data } = ctx.getImageData(0, 0, cw, ch);
         let opaque = 0;
-        for (let i = 3; i < data.length; i += 4) {
-          if (data[i] > ALPHA_OPAQUE_THRESHOLD) opaque++;
+        // Cheap fingerprint of the picture, so a refresh can tell whether
+        // the photo actually changed (and leave the screen alone if not).
+        let hash = 5381;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] > ALPHA_OPAQUE_THRESHOLD) opaque++;
+          const q = ((data[i] >> 5) << 6) | ((data[i + 1] >> 5) << 3) | (data[i + 2] >> 5);
+          hash = ((hash * 33) ^ (data[i + 3] > ALPHA_OPAQUE_THRESHOLD ? q : 511)) >>> 0;
         }
         const ratio = opaque / (data.length / 4);
         const ok = ratio >= OPAQUE_PIXEL_RATIO_MIN;
-        probeCache.set(url, ok);
-        resolve(ok);
+        const res = ok ? { ok, sig: `${w}x${h}:${hash.toString(36)}` } : NO;
+        probeCache.set(url, res);
+        resolve(res);
       } catch {
-        probeCache.set(url, false);
-        resolve(false);
+        probeCache.set(url, NO);
+        resolve(NO);
       }
     };
     img.src = url;
@@ -83,13 +90,17 @@ const probeImage = (url) =>
  *   `https://clr.koodh.com/api/rds/grk/presenter-image/` or
  *   `https://clr.koodh.com/api/rds/show/{id}/presenter-image/`.
  */
-export const usePresenterSlots = (baseRawUrl, { refreshMs = 60000, width = 768, padHorizontal = false } = {}) => {
+export const usePresenterSlotsState = (baseRawUrl, { refreshMs = 60000, width = 768, padHorizontal = false } = {}) => {
   const [slots, setSlots] = useState([]);
+  const [ready, setReady] = useState(false);
   const seqRef = useRef(0);
+  const shownRef = useRef({ base: null, sig: null });
 
   useEffect(() => {
     if (!baseRawUrl) {
+      shownRef.current = { base: null, sig: null };
       setSlots([]);
+      setReady(true);
       return undefined;
     }
     const mySeq = ++seqRef.current;
@@ -105,15 +116,23 @@ export const usePresenterSlots = (baseRawUrl, { refreshMs = 60000, width = 768, 
       urls.forEach((u) => probeCache.delete(u)); // force fresh probe
       const results = await Promise.all(urls.map(probeImage));
       if (mySeq !== seqRef.current) return; // stale
-      setSlots(urls.filter((_, i) => results[i]));
+      setReady(true);
+      // Same photos as on screen: keep the current <img> elements, so the
+      // periodic refresh never makes the presenters blink.
+      const sig = results.map((r) => r.sig).join('|');
+      if (shownRef.current.base === baseRawUrl && shownRef.current.sig === sig) return;
+      shownRef.current = { base: baseRawUrl, sig };
+      setSlots(urls.filter((_, i) => results[i].ok));
     };
     run();
     const id = setInterval(run, refreshMs);
     return () => clearInterval(id);
   }, [baseRawUrl, refreshMs, width, padHorizontal]);
 
-  return slots;
+  return { slots, ready };
 };
+
+export const usePresenterSlots = (baseRawUrl, opts) => usePresenterSlotsState(baseRawUrl, opts).slots;
 
 /**
  * Renders up to 3 presenter PNGs side-by-side, scaled down and horizontally
@@ -143,6 +162,9 @@ const PresenterStack = ({ slots, className = '', imgClassName = '', 'data-testid
              issuing a second network request. */
           crossOrigin="anonymous"
           className={`presenter-stack-img ${imgClassName}`}
+          /* Fade in once decoded instead of popping in half-drawn. */
+          style={{ opacity: 0, transition: 'opacity 350ms ease' }}
+          onLoad={(e) => { e.currentTarget.style.opacity = '1'; }}
         />
       ))}
     </div>
