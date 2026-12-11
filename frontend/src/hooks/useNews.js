@@ -148,6 +148,18 @@ export const useArticleMeta = (article) => {
  */
 export const useArticleThumbnail = (article) => useArticleMeta(article).thumbnail;
 
+// Every news category that has article pages on the site. An article link
+// carries only a slug, so it is looked up in these lists.
+export const ARTICLE_CATEGORIES = [
+  'nieuws-uit-de-buurt',
+  'social-club',
+  'events-tickets',
+  'club-genk-on-stage',
+  'levensloop-genk',
+  'sport-op-maandag',
+  'the-final-countdown',
+];
+
 export const useNewsArticle = (idOrSlug) => {
   // Detect: UUID → fetch directly. Anything else → slug, must resolve against the list.
   const isUuid = !!idOrSlug && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
@@ -165,18 +177,11 @@ export const useNewsArticle = (idOrSlug) => {
       if (!idOrSlug) return null;
       if (isUuid) return fetchOne(idOrSlug);
       // Slug path — try all categories until we find a match.
-      const candidates = await Promise.all([
-        fetchList('nieuws-uit-de-buurt'),
-        fetchList('social-club'),
-        fetchList('events-tickets'),
-        fetchList('club-genk-on-stage'),
-        fetchList('levensloop-genk'),
-        fetchList('sport-op-maandag'),
-      ]);
+      const candidates = await Promise.all(ARTICLE_CATEGORIES.map((c) => fetchList(c)));
       const slug = slugify(idOrSlug);
       for (const list of candidates) {
-        // Exact match on the current slug (up to 160 chars).
-        let found = (list || []).find((a) => slugify(a.title) === slug);
+        // Exact match on Clara's own slug, or on the slug of the title.
+        let found = (list || []).find((a) => a.slug === idOrSlug || slugify(a.title) === slug);
         // Legacy fallback: URLs generated when we still capped slugs at 80
         // chars stripped-past the trailing "-". Match by prefix so bookmarks
         // from the old scheme keep working.

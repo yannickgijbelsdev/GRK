@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import CoverImage from './CoverImage';
 
+const CLARA_ORIGIN = 'https://clr.koodh.com';
+
 /**
  * Article cover that can move. When Clara sends an `image_animation`
  * (a countdown, an animated scene or a looping video), its embed page is
@@ -10,7 +12,10 @@ import CoverImage from './CoverImage';
 const AnimatedCover = ({ article, src, alt = '', eager = false }) => {
   const anim = article?.image_animation;
   const [ready, setReady] = useState(false);
-  const embed = anim?.embed_url && /^https:\/\//.test(anim.embed_url) ? anim.embed_url : '';
+  // Clara sends the embed as a path on its own domain ("/api/news/…/image").
+  const rawEmbed = (anim?.embed_url || '').trim();
+  const absolute = rawEmbed.startsWith('/') ? `${CLARA_ORIGIN}${rawEmbed}` : rawEmbed;
+  const embed = /^https:\/\//.test(absolute) ? absolute : '';
 
   return (
     <div className="relative w-full h-full">
