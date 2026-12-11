@@ -209,9 +209,8 @@ const ListenPage = () => {
                   {nextSlots.length > 0 ? (
                     <PresenterStack slots={nextSlots} className="presenter-stack--inside" />
                   ) : (
-                    <div className="absolute inset-0 flex items-center justify-center p-4 text-center text-white font-black text-lg leading-tight">
-                      {nextShow.show_name}
-                    </div>
+                    // No presenter photo: the GRK logo, like a song without a cover.
+                    <CoverImage src="" alt={nextShow.show_name} />
                   )}
                 </div>
                 <div className="mt-4 text-center min-w-0 w-full">

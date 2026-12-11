@@ -48,6 +48,35 @@ const extractDay = (data) => ({
 const fetchByWeekday = (dayId) => genericFetch(`day:${dayId}`, `${DAY_API}/${dayId}`, extractDay);
 const fetchByDate = (dateStr) => genericFetch(`date:${dateStr}`, `${DATE_API}/${dateStr}`, extractDay);
 
+// Open pages re-check the schedule every few minutes (and when the tab comes
+// back into view), so changes made in Clara show up without a reload: the
+// time slots, "Hierna" in the player and the programme page itself.
+export const SCHEDULE_REFRESH_MS = 5 * 60 * 1000;
+
+// Fetch past the cache. Resolves to null on failure, so a network hiccup
+// never wipes a schedule that is already on screen.
+const refetch = (key, url) => fetch(url, { cache: 'no-store' })
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+  .then((data) => {
+    const safe = extractDay(data);
+    cache.set(key, { fetchedAt: Date.now(), data: safe });
+    return safe;
+  })
+  .catch(() => null);
+
+const useScheduleRefresh = (refresh, deps) => {
+  useEffect(() => {
+    const id = setInterval(refresh, SCHEDULE_REFRESH_MS);
+    const onVis = () => { if (document.visibilityState === 'visible') refresh(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+};
+
 export const useDaySchedule = (dayId) => {
   const cached = cache.get(`day:${dayId}`);
   const [data, setData] = useState(cached ? cached.data : null);
@@ -62,6 +91,10 @@ export const useDaySchedule = (dayId) => {
       setLoading(false);
     });
     return () => { cancelled = true; };
+  }, [dayId]);
+
+  useScheduleRefresh(() => {
+    refetch(`day:${dayId}`, `${DAY_API}/${dayId}`).then((d) => { if (d) setData(d); });
   }, [dayId]);
 
   return { shows: (data && data.shows) || [], date: (data && data.date) || '', loading };
@@ -99,6 +132,17 @@ export const useDateSchedule = (dateStr, weekdayFallback) => {
       setLoading(false);
     })();
     return () => { cancelled = true; };
+  }, [dateStr, weekdayFallback]);
+
+  useScheduleRefresh(() => {
+    if (!dateStr) return;
+    refetch(`date:${dateStr}`, `${DATE_API}/${dateStr}`).then(async (d) => {
+      if (d && d.shows && d.shows.length) { setData(d); return; }
+      if (d && weekdayFallback) {
+        const w = await refetch(`day:${weekdayFallback}`, `${DAY_API}/${weekdayFallback}`);
+        if (w) setData(w);
+      }
+    });
   }, [dateStr, weekdayFallback]);
 
   return { shows: (data && data.shows) || [], date: (data && data.date) || '', loading };

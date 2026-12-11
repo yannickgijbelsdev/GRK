@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sentenceCase } from '../lib/text';
+import { cachedCover, coverKey, fetchCover } from '../lib/covers';
 
 const NOW_JSON_URL = 'https://clr.koodh.com/api/rds/grk/now-playing';
 const SHOW_URL = 'https://clr.koodh.com/api/rds/grk/live.json';
@@ -62,7 +63,6 @@ const probeImage = (url) => {
 const HISTORY_KEY = 'grk-recent-tracks';
 const HISTORY_LIMIT = 2000;
 const HISTORY_MAX_AGE_MS = 28 * 24 * 60 * 60 * 1000; // 28 days
-const COVER_CACHE_KEY = 'grk-cover-cache';
 
 const fetchJson = async (url) => {
   try {
@@ -157,39 +157,6 @@ const updateLatestCover = (artist, title, cover) => {
 };
 
 // -------- cover art lookup (iTunes Search API, no key needed) --------
-let coverCache = null;
-const getCoverCache = () => {
-  if (coverCache === null) coverCache = loadJson(COVER_CACHE_KEY, {}) || {};
-  return coverCache;
-};
-const coverKey = (artist, title) => `${(artist || '').toLowerCase()}|${(title || '').toLowerCase()}`;
-const upscaleArtwork = (url) => {
-  if (!url) return '';
-  return url.replace(/\/\d+x\d+(bb)?(-[0-9]+)?\.(jpg|png)/i, '/600x600bb.jpg');
-};
-const fetchCover = async (artist, title) => {
-  if (!title) return '';
-  const cache = getCoverCache();
-  const k = coverKey(artist, title);
-  if (cache[k] !== undefined) return cache[k];
-
-  const term = encodeURIComponent([artist, title].filter(Boolean).join(' '));
-  try {
-    const r = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=1`, { cache: 'no-store' });
-    if (!r.ok) { cache[k] = ''; saveJson(COVER_CACHE_KEY, cache); return ''; }
-    const data = await r.json();
-    const res = (data.results && data.results[0]) || null;
-    const url = res ? upscaleArtwork(res.artworkUrl100 || res.artworkUrl60 || '') : '';
-    cache[k] = url;
-    saveJson(COVER_CACHE_KEY, cache);
-    return url;
-  } catch {
-    cache[k] = '';
-    saveJson(COVER_CACHE_KEY, cache);
-    return '';
-  }
-};
-
 // Background cover backfill — walks the history and fetches iTunes artwork
 // for any entry that is still missing a cover. Runs up to 4 lookups in
 // parallel so bigger playlists get filled in quickly.
@@ -262,7 +229,6 @@ export const useNowOnAir = (intervalMs = 10000) => {
         const json = await r.json();
         const remote = Array.isArray(json.tracks) ? json.tracks : [];
         if (!remote.length) return;
-        const cache = getCoverCache();
         const list = getHistory();
         const byKey = new Map();
         for (const e of list) byKey.set(minuteKey(e), e);
@@ -272,7 +238,7 @@ export const useNowOnAir = (intervalMs = 10000) => {
           if (!byKey.has(k)) {
             // Reuse any cached iTunes cover for this artist/title so freshly
             // seeded remote tracks don't render as empty vinyls.
-            const cached = cache[coverKey(e.artist, e.title)] || '';
+            const cached = cachedCover(e.artist, e.title);
             byKey.set(k, { ...e, cover: cached });
             added++;
           }
@@ -406,7 +372,7 @@ export const useNowOnAir = (intervalMs = 10000) => {
       // Fetch cover, then update both live track + latest history entry.
       // Skip for the station-filler track — we want the GRK logo to show.
       if (isStationFiller) return;
-      const cover = await fetchCover(parsed.artist, parsed.title);
+      const cover = await fetchCover(parsed.artist, parsed.title, { priority: true });
       if (cancelled) return;
       if (prevKeyRef.current === key) {
         setTrack((t) => ({ ...t, cover }));

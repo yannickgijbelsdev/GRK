@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sentenceCase } from '../lib/text';
+import { cachedCover, coverKey, fetchCover } from '../lib/covers';
 
 // Server-side source of truth for "Gedraaid". The FastAPI backend runs a
 // 10s poller against clr.koodh.com and persists every new track to Mongo,
@@ -8,52 +9,9 @@ import { sentenceCase } from '../lib/text';
 // (no key required); that enrichment is cached in localStorage per
 // artist|title so we don't re-hit iTunes for songs we've already resolved.
 
-const COVER_CACHE_KEY = 'grk-cover-cache';
 const REFRESH_MS = 30 * 1000;
-
-const loadJson = (key, fallback) => {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    const v = JSON.parse(raw);
-    return v == null ? fallback : v;
-  } catch { return fallback; }
-};
-const saveJson = (key, val) => {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* quota etc. */ }
-};
-
-let coverCache = null;
-const getCoverCache = () => {
-  if (coverCache === null) coverCache = loadJson(COVER_CACHE_KEY, {}) || {};
-  return coverCache;
-};
-const coverKey = (artist, title) => `${(artist || '').toLowerCase()}|${(title || '').toLowerCase()}`;
-const upscaleArtwork = (url) => {
-  if (!url) return '';
-  return url.replace(/\/\d+x\d+(bb)?(-[0-9]+)?\.(jpg|png)/i, '/600x600bb.jpg');
-};
-const fetchCover = async (artist, title) => {
-  if (!title) return '';
-  const cache = getCoverCache();
-  const k = coverKey(artist, title);
-  if (cache[k] !== undefined) return cache[k];
-  const term = encodeURIComponent([artist, title].filter(Boolean).join(' '));
-  try {
-    const r = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=1`, { cache: 'no-store' });
-    if (!r.ok) { cache[k] = ''; saveJson(COVER_CACHE_KEY, cache); return ''; }
-    const data = await r.json();
-    const res = (data.results && data.results[0]) || null;
-    const url = res ? upscaleArtwork(res.artworkUrl100 || res.artworkUrl60 || '') : '';
-    cache[k] = url;
-    saveJson(COVER_CACHE_KEY, cache);
-    return url;
-  } catch {
-    cache[k] = '';
-    saveJson(COVER_CACHE_KEY, cache);
-    return '';
-  }
-};
+// Only the most recent tracks get covers looked up (that's what is shown).
+const COVER_LOOKUPS = 30;
 
 export const useRecentPlays = () => {
   const [tracks, setTracks] = useState([]);
@@ -64,9 +22,8 @@ export const useRecentPlays = () => {
     let cancelled = false;
 
     const enrich = (list) => {
-      const cache = getCoverCache();
       return list.map((t) => {
-        const cached = cache[coverKey(t.artist, t.title)];
+        const cached = cachedCover(t.artist, t.title);
         return cached ? { ...t, cover: cached } : t;
       });
     };
@@ -81,7 +38,7 @@ export const useRecentPlays = () => {
         while (true) {
           const targets = [];
           const seen = new Set();
-          const source = (list && list.length ? list : tracks);
+          const source = (list && list.length ? list : tracks).slice(0, COVER_LOOKUPS);
           for (const t of source) {
             if (t.cover || !t.title) continue;
             const k = coverKey(t.artist, t.title);
@@ -93,7 +50,7 @@ export const useRecentPlays = () => {
           if (!targets.length) break;
           targets.forEach((t) => attempted.add(t.key));
           const results = await Promise.all(
-            targets.map(async (t) => ({ key: t.key, url: await fetchCover(t.artist, t.title) }))
+            targets.map(async (t, i) => ({ key: t.key, url: await fetchCover(t.artist, t.title, { priority: i < 2 }) }))
           );
           if (cancelled) return;
           setTracks((current) => current.map((t) => {
