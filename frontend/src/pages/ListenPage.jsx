@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { openInMainWindow } from '../lib/playerPopup';
 import { Play, Pause, Volume1, Volume2, VolumeX, ListMusic, Video, ArrowRight } from 'lucide-react';
@@ -28,7 +28,7 @@ const SideLabel = ({ children }) => (
  * the right. "Vorige tracks" unfolds the last played songs.
  */
 const ListenPage = () => {
-  const { playing, toggle, play, muted, toggleMute, volume, setVolume } = usePlayer();
+  const { playing, toggle, play, autoplay, muted, toggleMute, volume, setVolume } = usePlayer();
   const { show, presenter, track } = useNowOnAir();
   const { tracks } = useRecentPlays();
   const showVideo = useShowVideo();
@@ -39,6 +39,14 @@ const ListenPage = () => {
     nextShow?.id ? `https://clr.koodh.com/api/rds/show/${nextShow.id}/presenter-image/` : null,
   );
   const [showHistory, setShowHistory] = useState(false);
+  const historyRef = useRef(null);
+  // Opening "Vorige tracks" scrolls the list into view (on a phone it sits
+  // below the fold, so it looked like the button did nothing).
+  useEffect(() => {
+    if (showHistory && historyRef.current) {
+      historyRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [showHistory]);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -47,7 +55,11 @@ const ListenPage = () => {
   // play button is there.
   useEffect(() => {
     const fromQuery = new URLSearchParams(location.search).get('autoplay') === '1';
-    if (fromQuery || (location.state && location.state.autoplay)) {
+    if (fromQuery) {
+      // Popup: play here, or let the opener play if autoplay is blocked.
+      if (!playing) autoplay();
+      navigate(location.pathname, { replace: true, state: null });
+    } else if (location.state && location.state.autoplay) {
       if (!playing) play();
       navigate(location.pathname, { replace: true, state: null });
     }
@@ -169,7 +181,7 @@ const ListenPage = () => {
               {showVideo ? (
                 <button
                   type="button"
-                  onClick={() => openInMainWindow('/')}
+                  onClick={() => openInMainWindow('/', navigate)}
                   className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
                 >
                   <Video size={20} />
@@ -178,7 +190,7 @@ const ListenPage = () => {
               ) : (
                 <button
                   type="button"
-                  onClick={() => openInMainWindow('/programmering')}
+                  onClick={() => openInMainWindow('/programmering', navigate)}
                   className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
                 >
                   <ArrowRight size={20} />
@@ -213,7 +225,10 @@ const ListenPage = () => {
 
         {/* Previous tracks — timeline like the programme schedule */}
         {showHistory && (
-          <div className="max-w-2xl mx-auto px-6 pb-16" data-testid="listen-last-played">
+          <div ref={historyRef} className="max-w-2xl mx-auto px-6 pt-4 pb-16 scroll-mt-4" data-testid="listen-last-played">
+            {history.length === 0 && (
+              <p className="text-center text-[#4a6480]">De vorige nummers worden opgehaald…</p>
+            )}
             <ol>
               {history.slice(0, 10).map((t, i) => (
                 <li key={`${t.time}-${i}`} className="relative flex gap-3 md:gap-5 pb-3">
@@ -243,7 +258,7 @@ const ListenPage = () => {
             <div className="pl-[4.5rem] md:pl-[6rem] mt-3">
               <button
                 type="button"
-                onClick={() => openInMainWindow('/programmering')}
+                onClick={() => openInMainWindow('/programmering', navigate)}
                 className="inline-flex items-center gap-2 rounded-full bg-[#2a5d99] text-white px-5 py-2.5 text-sm font-semibold hover:bg-[#0a3a6b] transition"
               >
                 Bekijk de playlist

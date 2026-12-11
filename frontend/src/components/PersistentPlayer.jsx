@@ -14,15 +14,12 @@ import PresenterStack, { usePresenterSlots } from './PresenterStack';
  * player and a big play button.
  */
 const PersistentPlayer = () => {
-  const { playing, muted, volume, setVolume, toggle, toggleMute, pause } = usePlayer();
+  const { playing, muted, volume, setVolume, toggle, toggleMute } = usePlayer();
   const navigate = useNavigate();
-  // Open the player popup; the stream moves there so it never plays twice.
+  // Open the player popup. Once the popup starts playing, this window
+  // stops by itself (only one window plays at a time).
   const openPlayer = () => {
-    if (openPlayerPopup()) {
-      if (playing) pause();
-    } else {
-      navigate('/luister');
-    }
+    if (!openPlayerPopup()) navigate('/luister', { state: { autoplay: !playing } });
   };
   const { show, presenter, track } = useNowOnAir();
   const liveSlots = usePresenterSlots('https://clr.koodh.com/api/rds/grk/presenter-image/');

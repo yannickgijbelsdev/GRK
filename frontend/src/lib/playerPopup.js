@@ -3,8 +3,20 @@
 // caller can fall back to opening the page in the current tab.
 export const PLAYER_WINDOW = 'grk-player';
 
+// Phones and tablets open "popups" as a new tab, which is awkward there:
+// they get the player in the same tab instead.
+export const isMobileDevice = () => {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+  } catch {
+    return window.innerWidth < 768;
+  }
+};
+
 export const openPlayerPopup = () => {
   if (typeof window === 'undefined') return false;
+  if (isMobileDevice()) return false;
   const w = 980;
   const h = 760;
   const left = Math.max(0, Math.round((window.screen.width - w) / 2));
@@ -19,15 +31,17 @@ export const openPlayerPopup = () => {
   return true;
 };
 
-// From inside the popup: open a page of the site in the main window
-// (or a new tab when the main window is gone).
-export const openInMainWindow = (path) => {
+// From the player: open a page of the site. In the desktop popup it opens in
+// the main window; on mobile (or when the player is not a popup) it simply
+// navigates in the same tab, and the stream keeps playing.
+export const openInMainWindow = (path, navigate) => {
   try {
-    if (window.opener && !window.opener.closed) {
+    if (!isMobileDevice() && window.opener && !window.opener.closed) {
       window.opener.location.href = path;
       window.opener.focus();
       return;
     }
   } catch { /* cross-origin or closed */ }
-  window.open(path, '_blank', 'noopener');
+  if (navigate) navigate(path);
+  else window.location.href = path;
 };

@@ -15,14 +15,14 @@ const fmtClock = (iso) => {
  * "Bekijk de playlist" button that unfolds the rest.
  * `tracks` must already be filtered to the show's time window (newest first).
  */
-const ShowPlaylist = ({ tracks, dark = false }) => {
+const ShowPlaylist = ({ tracks, dark = false, flush = false }) => {
   const [open, setOpen] = useState(false);
   if (!tracks || tracks.length === 0) return null;
   const list = open ? tracks : tracks.slice(0, PREVIEW_COUNT);
   const more = tracks.length > PREVIEW_COUNT;
 
   return (
-    <div className={`mt-4 pt-4 border-t ${dark ? 'border-white/15' : 'border-[#e4ecf5]'}`} data-testid="show-playlist">
+    <div className={`${flush ? '' : 'mt-4 '}pt-4 border-t ${dark ? 'border-white/15' : 'border-[#e4ecf5]'}`} data-testid="show-playlist">
       <div className={`text-xs font-semibold mb-2 ${dark ? 'text-white/70' : 'text-[#4a6480]'}`}>
         Gedraaid in dit programma
       </div>

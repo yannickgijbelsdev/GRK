@@ -160,7 +160,7 @@ const ScheduleRowPresenter = ({ show }) => {
     // Presenter stays fully inside the row card: top to bottom edge, in the
     // right-hand slot reserved by the row's pr-32 / md:pr-44 padding.
     <div
-      className="pointer-events-none absolute right-0 top-0 h-[92px] md:h-[108px] w-28 md:w-44 overflow-hidden rounded-tr-2xl"
+      className="pointer-events-none absolute right-0 top-0 bottom-0 w-28 md:w-44 overflow-hidden"
       aria-hidden="true"
     >
       <PresenterStack slots={liveSlots} className="presenter-stack--inside presenter-stack--padded" />
@@ -387,12 +387,13 @@ const ProgrammingListPage = () => {
                     {/* Card */}
                     <div
                       data-testid="schedule-row"
-                      className={`relative flex-1 min-w-0 rounded-2xl min-h-[92px] md:min-h-[108px] transition-shadow duration-200 ${
+                      className={`relative flex-1 min-w-0 rounded-2xl overflow-hidden min-h-[92px] md:min-h-[108px] transition-shadow duration-200 ${
                         live ? 'text-white shadow-xl' : 'bg-white shadow-sm hover:shadow-md'
                       }`}
                       style={live ? { background: '#0a3a6b' } : undefined}
                     >
-                      <div className="flex flex-col justify-center min-h-[92px] md:min-h-[108px] p-4 md:p-5 pr-28 md:pr-44">
+                      <div className="relative flex flex-col justify-center min-h-[92px] md:min-h-[108px] p-4 md:p-5 pr-28 md:pr-44">
+                        <ScheduleRowPresenter show={s} />
                         <div className={`text-base md:text-xl font-bold leading-tight break-words ${live ? 'text-white' : 'text-[#062a4a]'}`}>
                           {s.show_name}
                         </div>
@@ -404,10 +405,9 @@ const ProgrammingListPage = () => {
                       </div>
                       {showTracks.length > 0 && (
                         <div className="px-4 md:px-5 pb-4 md:pb-5">
-                          <ShowPlaylist tracks={showTracks} dark={live} />
+                          <ShowPlaylist tracks={showTracks} dark={live} flush />
                         </div>
                       )}
-                      <ScheduleRowPresenter show={s} />
                     </div>
                   </li>
                 );
