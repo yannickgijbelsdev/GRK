@@ -21,7 +21,31 @@ const load = () => {
   try { localStorage.removeItem('grk-cover-cache'); } catch { /* noop */ }
   return cache;
 };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch { /* quota */ } };
+const listeners = new Set();
+const notify = () => listeners.forEach((fn) => { try { fn(); } catch { /* noop */ } });
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch { /* quota */ }
+  notify();
+};
+
+/**
+ * Call `fn` whenever covers become known — found in this window or in
+ * another one (the player popup and the site share the cache through
+ * localStorage). Returns an unsubscribe function.
+ */
+export const subscribeCovers = (fn) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+
+// Another window (e.g. the player popup) found a cover: pick it up here too.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY) return;
+    try { cache = JSON.parse(e.newValue || '{}') || {}; } catch { return; }
+    notify();
+  });
+}
 
 export const coverKey = (artist, title) => `${(artist || '').toLowerCase()}|${(title || '').toLowerCase()}`;
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sentenceCase } from '../lib/text';
-import { cachedCover, coverKey, fetchCover } from '../lib/covers';
+import { cachedCover, coverKey, fetchCover, subscribeCovers } from '../lib/covers';
 
 const NOW_JSON_URL = 'https://clr.koodh.com/api/rds/grk/now-playing';
 const SHOW_URL = 'https://clr.koodh.com/api/rds/grk/live.json';
@@ -206,6 +206,19 @@ export const useNowOnAir = (intervalMs = 10000) => {
   const [track, setTrack] = useState({ artist: '', title: '', startedAt: null, cover: '' });
   const [history, setHistory] = useState(getHistory());
   const prevKeyRef = useRef('');
+  const coverRef = useRef('');
+
+  // A cover found in another window (or by the playlist lookups) for the
+  // song playing now: show it straight away.
+  useEffect(() => subscribeCovers(() => {
+    setTrack((t) => {
+      if (t.cover || !t.title) return t;
+      const c = cachedCover(t.artist, t.title);
+      if (!c) return t;
+      coverRef.current = c;
+      return { ...t, cover: c };
+    });
+  }), []);
 
   useEffect(() => {
     const listener = (next) => setHistory(next);
@@ -324,8 +337,20 @@ export const useNowOnAir = (intervalMs = 10000) => {
       const startedAt = data.song_started_at ? new Date(data.song_started_at) : new Date();
       const key = `${parsed.artist}|${parsed.title}|${data.song_started_at || ''}`;
 
-      if (key === prevKeyRef.current) return;
+      if (key === prevKeyRef.current) {
+        // Same song: if its cover failed to load before, try again (a
+        // rate-limited lookup is not remembered, so this picks it up).
+        if (!isStationFiller && !coverRef.current) {
+          const again = await fetchCover(parsed.artist, parsed.title, { priority: true });
+          if (cancelled || prevKeyRef.current !== key || !again) return;
+          coverRef.current = again;
+          setTrack((t) => ({ ...t, cover: again }));
+          updateLatestCover(parsed.artist, parsed.title, again);
+        }
+        return;
+      }
       prevKeyRef.current = key;
+      coverRef.current = '';
 
       setTrack({ ...parsed, startedAt, cover: '' });
 
@@ -375,6 +400,7 @@ export const useNowOnAir = (intervalMs = 10000) => {
       const cover = await fetchCover(parsed.artist, parsed.title, { priority: true });
       if (cancelled) return;
       if (prevKeyRef.current === key) {
+        coverRef.current = cover;
         setTrack((t) => ({ ...t, cover }));
       }
       if (cover) updateLatestCover(parsed.artist, parsed.title, cover);
