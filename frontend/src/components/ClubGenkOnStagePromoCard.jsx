@@ -14,14 +14,6 @@ const PalmTreesBg = () => (
       className="absolute inset-0 w-full h-full object-cover opacity-20"
       style={{ mixBlendMode: 'screen', filter: 'hue-rotate(-10deg) saturate(0.45) brightness(1.05)' }}
     />
-    {/* Soft cyan gradient overlay so the palms blend into the dark base. */}
-    <div
-      className="absolute inset-0"
-      style={{
-        background:
-          'radial-gradient(120% 90% at 50% 100%, rgba(74,143,220,0.35) 0%, rgba(74,143,220,0) 60%), linear-gradient(180deg, rgba(6,42,74,0.4) 0%, rgba(6,42,74,0) 40%)',
-      }}
-    />
   </div>
 );
 
@@ -40,7 +32,7 @@ const ClubGenkOnStagePromoCard = ({
   return (
     <div
       className="relative rounded-2xl overflow-hidden shadow-lg ring-1 ring-[#0a3a6b]/15 flex flex-col h-full"
-      style={{ background: 'linear-gradient(135deg,#062a4a 0%,#0a3a6b 55%,#1f5499 100%)' }}
+      style={{ background: '#0a3a6b' }}
       data-testid="cgos-promo-card"
     >
       <div className="relative aspect-[2/1] overflow-hidden">
@@ -54,7 +46,7 @@ const ClubGenkOnStagePromoCard = ({
         />
       </div>
       <div className="p-6 md:p-7 flex flex-col flex-1">
-        <p className="text-white/80 text-[10px] md:text-xs font-bold tracking-[0.18em] uppercase mb-2">
+        <p className="text-white/80 text-[10px] md:text-xs font-bold mb-2">
           Club Genk On Stage
         </p>
         <h3 className="text-white font-black leading-[1.1] tracking-tight text-2xl md:text-3xl">

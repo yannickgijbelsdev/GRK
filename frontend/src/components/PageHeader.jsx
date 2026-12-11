@@ -4,7 +4,7 @@ const PageHeader = ({ title, subtitle }) => {
   return (
     <section
       className="relative overflow-hidden pt-32 pb-16 md:pt-40 md:pb-24"
-      style={{ background: 'linear-gradient(180deg,#062a4a 0%,#0a3a6b 60%,#1f5499 100%)' }}
+      style={{ background: '#0a3a6b' }}
     >
       {/* Full-width flashing rings — same rhythm as the home page.
           Sizes scale with viewport so multiple rings stay visible on mobile

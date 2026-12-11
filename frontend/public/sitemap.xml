@@ -26,9 +26,9 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://grk.fm/gedraaid</loc>
-    <changefreq>hourly</changefreq>
-    <priority>0.6</priority>
+    <loc>https://grk.fm/luister</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://grk.fm/selected</loc>

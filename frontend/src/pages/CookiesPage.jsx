@@ -45,10 +45,10 @@ const CookiesPage = () => {
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b-2 border-[#062a4a]">
-                    <th className="py-3 pr-4 text-[#062a4a] text-sm uppercase tracking-wide">Naam</th>
-                    <th className="py-3 pr-4 text-[#062a4a] text-sm uppercase tracking-wide">Doel</th>
-                    <th className="py-3 pr-4 text-[#062a4a] text-sm uppercase tracking-wide">Bewaartijd</th>
-                    <th className="py-3 text-[#062a4a] text-sm uppercase tracking-wide">Categorie</th>
+                    <th className="py-3 pr-4 text-[#062a4a] text-sm">Naam</th>
+                    <th className="py-3 pr-4 text-[#062a4a] text-sm">Doel</th>
+                    <th className="py-3 pr-4 text-[#062a4a] text-sm">Bewaartijd</th>
+                    <th className="py-3 text-[#062a4a] text-sm">Categorie</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -65,9 +65,9 @@ const CookiesPage = () => {
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b-2 border-[#062a4a]">
-                    <th className="py-3 pr-4 text-[#062a4a] text-sm uppercase tracking-wide">Naam</th>
-                    <th className="py-3 pr-4 text-[#062a4a] text-sm uppercase tracking-wide">Doel</th>
-                    <th className="py-3 text-[#062a4a] text-sm uppercase tracking-wide">Bewaartijd</th>
+                    <th className="py-3 pr-4 text-[#062a4a] text-sm">Naam</th>
+                    <th className="py-3 pr-4 text-[#062a4a] text-sm">Doel</th>
+                    <th className="py-3 text-[#062a4a] text-sm">Bewaartijd</th>
                   </tr>
                 </thead>
                 <tbody>

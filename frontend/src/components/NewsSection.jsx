@@ -33,7 +33,7 @@ const NewsSection = ({
   return (
     <section
       className={`py-16 md:py-20 ${dark ? 'relative overflow-hidden' : ''} ${background && !dark ? 'bg-[#f0f4fa]' : ''} ${bottomSpacing ? 'page-pad-bottom' : ''}`}
-      style={dark ? { background: 'linear-gradient(180deg,#0a3a6b 0%,#062a4a 100%)' } : undefined}
+      style={dark ? { background: '#062a4a' } : undefined}
     >
       {dark && <Snowflakes count={40} seed={2207} fall="calc(100cqh + 24px)" />}
       <div className={`max-w-7xl mx-auto px-6 lg:px-10 ${dark ? 'relative' : ''}`}>
@@ -73,7 +73,7 @@ const NewsSection = ({
           <div className="flex justify-end mt-8">
             <Link to={basePath} className={`inline-flex items-center gap-2 ${dark ? 'text-white' : 'text-[#062a4a]'} font-semibold hover:gap-3 transition-all`}>
               {moreLabel}
-              <span className="w-8 h-8 rounded-full flex items-center justify-center" style={{background:'linear-gradient(135deg,#2a5d99,#4b8fcc)'}}>
+              <span className="w-8 h-8 rounded-full flex items-center justify-center" style={{background:'#2a5d99'}}>
                 <ArrowRight size={16} className="text-white"/>
               </span>
             </Link>

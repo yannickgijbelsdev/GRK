@@ -164,14 +164,14 @@ export const broadcasts = [
 ];
 
 export const playlist = [
-  { id: 1, time: '19:57', title: "Don't Matter", artist: 'Akon', gradient: 'linear-gradient(135deg, #2a5d99 0%, #4b8fcc 100%)' },
-  { id: 2, time: '19:53', title: 'All My Friends (feat. Tinashe & Chance The Rapper)', artist: 'Snakehips', gradient: 'linear-gradient(135deg, #0a3a6b 0%, #4b8fcc 100%)' },
-  { id: 3, time: '19:49', title: 'I Just Might', artist: 'Bruno Mars', gradient: 'linear-gradient(135deg, #062a4a 0%, #1f5499 100%)' },
-  { id: 4, time: '19:45', title: 'Sunflower', artist: 'Post Malone & Swae Lee', gradient: 'linear-gradient(135deg, #2a5d99 0%, #4b8fcc 100%)' },
-  { id: 5, time: '19:41', title: 'Levitating', artist: 'Dua Lipa', gradient: 'linear-gradient(135deg, #062a4a 0%, #4b8fcc 100%)' },
-  { id: 6, time: '19:37', title: 'Peaches', artist: 'Justin Bieber', gradient: 'linear-gradient(135deg, #1f5499 0%, #4b8fcc 100%)' },
-  { id: 7, time: '19:33', title: 'Blinding Lights', artist: 'The Weeknd', gradient: 'linear-gradient(135deg, #062a4a 0%, #2a5d99 100%)' },
-  { id: 8, time: '19:29', title: 'Stay', artist: 'The Kid LAROI & Justin Bieber', gradient: 'linear-gradient(135deg, #0a3a6b 0%, #4b8fcc 100%)' },
+  { id: 1, time: '19:57', title: "Don't Matter", artist: 'Akon' },
+  { id: 2, time: '19:53', title: 'All My Friends (feat. Tinashe & Chance The Rapper)', artist: 'Snakehips' },
+  { id: 3, time: '19:49', title: 'I Just Might', artist: 'Bruno Mars' },
+  { id: 4, time: '19:45', title: 'Sunflower', artist: 'Post Malone & Swae Lee' },
+  { id: 5, time: '19:41', title: 'Levitating', artist: 'Dua Lipa' },
+  { id: 6, time: '19:37', title: 'Peaches', artist: 'Justin Bieber' },
+  { id: 7, time: '19:33', title: 'Blinding Lights', artist: 'The Weeknd' },
+  { id: 8, time: '19:29', title: 'Stay', artist: 'The Kid LAROI & Justin Bieber' },
 ];
 
 export const currentShow = {

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { sentenceCase } from '../lib/text';
 import { slugify } from '../lib/slug';
 
 const API_BASE = 'https://clr.koodh.com/api/news';
@@ -103,7 +104,11 @@ export const useNewsArticles = (category = DEFAULT_CATEGORY) => {
     return () => { cancelled = true; };
   }, [category]);
 
-  return { articles: articles || [], loading };
+  const cased = useMemo(
+    () => (articles || []).map((a) => ({ ...a, title: sentenceCase(a.title) })),
+    [articles],
+  );
+  return { articles: cased, loading };
 };
 
 /**
@@ -199,5 +204,9 @@ export const useNewsArticle = (idOrSlug) => {
     return () => { cancelled = true; };
   }, [idOrSlug, isUuid]);
 
-  return { article, loading, notFound };
+  const casedArticle = useMemo(
+    () => (article ? { ...article, title: sentenceCase(article.title) } : article),
+    [article],
+  );
+  return { article: casedArticle, loading, notFound };
 };

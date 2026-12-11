@@ -64,7 +64,6 @@ const Header = () => {
   const navItems = [
     { label: 'Events & Tickets', to: '/events-tickets' },
     { label: "Programma's", to: '/programmering' },
-    { label: 'Gedraaid', to: '/gedraaid' },
   ];
 
   const newsActive = NEWS_PATHS.some((p) => location.pathname.startsWith(p));
@@ -75,7 +74,7 @@ const Header = () => {
       <div
         className={`absolute inset-0 overflow-hidden transition-opacity duration-500 ${solid ? 'opacity-100' : 'opacity-0'}`}
         aria-hidden="true"
-        style={{ background: 'linear-gradient(180deg,#062a4a 0%,#0a3a6b 100%)' }}
+        style={{ background: '#062a4a' }}
       >
         {[300, 500, 700, 900, 1100, 1300].map((size, i) => (
           <div

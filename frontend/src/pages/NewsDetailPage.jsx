@@ -137,7 +137,7 @@ const NewsDetailPage = () => {
       {/* Colored banner with title */}
       <section
         className="relative overflow-hidden pt-28 md:pt-32"
-        style={{ background: 'linear-gradient(180deg,#062a4a 0%,#0a3a6b 60%,#1f5499 100%)' }}
+        style={{ background: '#0a3a6b' }}
       >
         <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
           {[500, 800, 1100, 1400, 1700].map((size, i) => (
@@ -206,7 +206,7 @@ const NewsDetailPage = () => {
             );
           })()}
           {articleDate(article) && (
-            <p className="text-[#4a6480] text-sm font-semibold tracking-wide uppercase mb-4">
+            <p className="text-[#4a6480] text-sm font-semibold mb-4">
               {articleDate(article)}
             </p>
           )}
@@ -244,7 +244,7 @@ const NewsDetailPage = () => {
                   }
                 }}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-white font-semibold hover:opacity-90 transition"
-                style={{ background: 'linear-gradient(135deg,#2a5d99,#4b8fcc)' }}
+                style={{ background: '#2a5d99' }}
               >
                 <Share2 size={16} /> Deel artikel
               </button>

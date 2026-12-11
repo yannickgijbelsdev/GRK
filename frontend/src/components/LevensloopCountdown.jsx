@@ -33,7 +33,7 @@ const Cell = ({ value, label, compact }) => (
       {pad(value)}
     </div>
     <div
-      className={`uppercase tracking-widest text-[#4a6480] font-semibold mt-1 ${
+      className={` text-[#4a6480] font-semibold mt-1 ${
         compact ? 'text-[10px]' : 'text-xs md:text-sm'
       }`}
     >
@@ -58,7 +58,7 @@ const LevensloopCountdown = ({ variant = 'block' }) => {
         data-testid="levensloop-countdown-inline"
         className="inline-flex items-center gap-2 md:gap-3 bg-[#f0f4fa] border border-[#d8e4f0] rounded-full px-3 md:px-4 py-1.5 md:py-2"
       >
-        <span className="uppercase tracking-widest text-[10px] md:text-xs font-bold text-[#2a5d99]">Startdatum</span>
+        <span className=" text-[10px] md:text-xs font-bold text-[#2a5d99]">Startdatum</span>
         <div className="flex items-center gap-1.5 md:gap-2">
           <Cell value={days}    label="d" compact />
           <span className="text-[#4a6480] font-bold">:</span>
@@ -78,7 +78,7 @@ const LevensloopCountdown = ({ variant = 'block' }) => {
       data-testid="levensloop-countdown-block"
       className="bg-white border border-[#d8e4f0] rounded-3xl shadow-sm px-6 md:px-10 py-10 md:py-14 text-center"
     >
-      <div className="uppercase tracking-widest text-xs md:text-sm font-bold text-[#2a5d99] mb-3">
+      <div className=" text-xs md:text-sm font-bold text-[#2a5d99] mb-3">
         Aftellen naar de start
       </div>
       <h3 className="text-[#062a4a] text-2xl md:text-3xl font-black mb-1">Levensloop Genk 2026</h3>

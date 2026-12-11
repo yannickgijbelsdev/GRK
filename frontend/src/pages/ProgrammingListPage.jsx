@@ -5,6 +5,8 @@ import SEO from '../components/SEO';
 import { useDateSchedule } from '../hooks/useSchedule';
 import { Calendar } from '../components/ui/calendar';
 import PresenterStack, { usePresenterSlots } from '../components/PresenterStack';
+import ShowPlaylist from '../components/ShowPlaylist';
+import { useRecentPlays } from '../hooks/useRecentPlays';
 import {
   Popover,
   PopoverTrigger,
@@ -17,13 +19,13 @@ import {
 // Navigation lets the visitor skim up to ±28 days around today while the
 // shown schedule remains the recurring weekly programming.
 const WEEKDAYS = [
-  { id: 'maandag',   label: 'Maandag', short: 'Ma',   long: 'MAANDAG',   dowMon: 0 },
-  { id: 'dinsdag',   label: 'Dinsdag', short: 'Di',   long: 'DINSDAG',   dowMon: 1 },
-  { id: 'woensdag',  label: 'Woensdag', short: 'Wo',  long: 'WOENSDAG',  dowMon: 2 },
-  { id: 'donderdag', label: 'Donderdag', short: 'Do', long: 'DONDERDAG', dowMon: 3 },
-  { id: 'vrijdag',   label: 'Vrijdag', short: 'Vr',   long: 'VRIJDAG',   dowMon: 4 },
-  { id: 'zaterdag',  label: 'Zaterdag', short: 'Za',  long: 'ZATERDAG',  dowMon: 5 },
-  { id: 'zondag',    label: 'Zondag', short: 'Zo',    long: 'ZONDAG',    dowMon: 6 },
+  { id: 'maandag',   label: 'Maandag', short: 'Ma',   dowMon: 0 },
+  { id: 'dinsdag',   label: 'Dinsdag', short: 'Di',   dowMon: 1 },
+  { id: 'woensdag',  label: 'Woensdag', short: 'Wo',  dowMon: 2 },
+  { id: 'donderdag', label: 'Donderdag', short: 'Do', dowMon: 3 },
+  { id: 'vrijdag',   label: 'Vrijdag', short: 'Vr',   dowMon: 4 },
+  { id: 'zaterdag',  label: 'Zaterdag', short: 'Za',  dowMon: 5 },
+  { id: 'zondag',    label: 'Zondag', short: 'Zo',    dowMon: 6 },
 ];
 const DAY_IDS = WEEKDAYS.map((d) => d.id);
 // Hard cap: visitors can jump up to 28 days backward and 28 days forward
@@ -73,15 +75,24 @@ const toMinutes = (t) => {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
 
-// 'live' | 'past' | 'upcoming' for a show on the selected day.
-const showStatus = (s, isToday, nowMin) => {
-  if (!isToday) return 'upcoming';
-  const start = toMinutes(s.start_time);
-  let end = toMinutes(s.end_time);
-  if (start == null || end == null) return 'upcoming';
-  if (end <= start) end += 24 * 60; // runs past midnight
-  if (nowMin >= start && nowMin < end) return 'live';
-  return nowMin >= end ? 'past' : 'upcoming';
+// Start/end of a show on a given calendar day as Date objects.
+const showWindow = (s, day) => {
+  const a = toMinutes(s.start_time);
+  let b = toMinutes(s.end_time);
+  if (a == null || b == null) return null;
+  if (b <= a) b += 24 * 60; // runs past midnight
+  const start = new Date(day);
+  start.setMinutes(a);
+  const end = new Date(day);
+  end.setMinutes(b);
+  return { start, end };
+};
+
+// 'live' | 'past' | 'upcoming'
+const showStatus = (win, now) => {
+  if (!win) return 'upcoming';
+  if (now >= win.start && now < win.end) return 'live';
+  return now >= win.end ? 'past' : 'upcoming';
 };
 
 const fmtDayDate = (date) => {
@@ -149,7 +160,7 @@ const ScheduleRowPresenter = ({ show }) => {
     // Presenter stays fully inside the row card: top to bottom edge, in the
     // right-hand slot reserved by the row's pr-32 / md:pr-44 padding.
     <div
-      className="pointer-events-none absolute right-0 top-0 bottom-0 w-28 md:w-44 overflow-hidden rounded-r-2xl"
+      className="pointer-events-none absolute right-0 top-0 h-[92px] md:h-[108px] w-28 md:w-44 overflow-hidden rounded-tr-2xl"
       aria-hidden="true"
     >
       <PresenterStack slots={liveSlots} className="presenter-stack--inside" />
@@ -198,7 +209,15 @@ const ProgrammingListPage = () => {
   // Re-evaluated on every render; the page re-renders often enough (player
   // rotation, data refresh) that the "live" badge stays accurate.
   const now = new Date();
-  const nowMin = now.getHours() * 60 + now.getMinutes();
+  // Played tracks (28 days, newest first) for the per-show playlists.
+  const { tracks: played } = useRecentPlays();
+  const tracksIn = (win) => {
+    if (!win) return [];
+    return played.filter((t) => {
+      const d = new Date(t.time);
+      return d >= win.start && d < win.end;
+    });
+  };
 
   const minPickDate = useMemo(() => addDays(todayMidnight(), -MAX_DAY_OFFSET), []);
   const maxPickDate = useMemo(() => addDays(todayMidnight(), MAX_DAY_OFFSET), []);
@@ -291,9 +310,9 @@ const ProgrammingListPage = () => {
                           ? 'text-[#c4cfdc] cursor-not-allowed'
                           : 'text-[#4a6480] hover:bg-[#f0f4fa] hover:text-[#062a4a]'
                     }`}
-                    style={active ? { background: 'linear-gradient(135deg,#0a3a6b 0%,#2a5d99 100%)' } : undefined}
+                    style={active ? { background: '#0a3a6b' } : undefined}
                   >
-                    <span className="text-[11px] md:text-xs uppercase tracking-wider font-semibold opacity-80">
+                    <span className="text-[11px] md:text-xs font-semibold opacity-80">
                       <span className="md:hidden">{d.short}</span>
                       <span className="hidden md:inline">{d.label}</span>
                     </span>
@@ -313,7 +332,7 @@ const ProgrammingListPage = () => {
             className="mt-10 mb-6 text-[#062a4a] text-2xl md:text-3xl font-black tracking-tight"
           >
             {activeDayLabel}
-            {isToday && <span className="ml-3 align-middle text-xs font-semibold uppercase tracking-widest text-[#2a5d99]">Vandaag</span>}
+            {isToday && <span className="ml-3 align-middle text-xs font-semibold text-[#2a5d99]">Vandaag</span>}
           </h2>
 
           {/* Timeline */}
@@ -337,13 +356,15 @@ const ProgrammingListPage = () => {
           ) : (
             <ol className="relative">
               {shows.map((s, idx) => {
-                const status = showStatus(s, isToday, nowMin);
+                const win = showWindow(s, activeDate);
+                const status = showStatus(win, now);
+                const showTracks = status === 'upcoming' ? [] : tracksIn(win);
                 const live = status === 'live';
                 const past = status === 'past';
                 return (
                   <li
                     key={`${s.start_time}-${idx}`}
-                    className={`relative flex gap-3 md:gap-5 pb-3 md:pb-4 ${past ? 'opacity-55' : ''}`}
+                    className={`relative flex gap-3 md:gap-5 pb-3 md:pb-4 ${past ? 'opacity-80' : ''}`}
                   >
                     {/* Time column */}
                     <div className="w-12 md:w-20 flex-shrink-0 pt-5 md:pt-6 text-right">
@@ -369,11 +390,11 @@ const ProgrammingListPage = () => {
                       className={`relative flex-1 min-w-0 rounded-2xl min-h-[92px] md:min-h-[108px] transition-shadow duration-200 ${
                         live ? 'text-white shadow-xl' : 'bg-white shadow-sm hover:shadow-md'
                       }`}
-                      style={live ? { background: 'linear-gradient(135deg,#062a4a 0%,#1f5499 100%)' } : undefined}
+                      style={live ? { background: '#0a3a6b' } : undefined}
                     >
-                      <div className="flex flex-col justify-center h-full p-4 md:p-5 pr-28 md:pr-44">
+                      <div className="flex flex-col justify-center min-h-[92px] md:min-h-[108px] p-4 md:p-5 pr-28 md:pr-44">
                         {live && (
-                          <span className="inline-flex items-center gap-1.5 self-start mb-1.5 px-2 py-0.5 rounded-full bg-white/15 text-[10px] md:text-[11px] font-bold uppercase tracking-widest">
+                          <span className="inline-flex items-center gap-1.5 self-start mb-1.5 px-2 py-0.5 rounded-full bg-white/15 text-[10px] md:text-[11px] font-bold">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#ff5a5a] schedule-live-dot" />
                             Nu live
                           </span>
@@ -387,6 +408,11 @@ const ProgrammingListPage = () => {
                           </div>
                         )}
                       </div>
+                      {showTracks.length > 0 && (
+                        <div className="px-4 md:px-5 pb-4 md:pb-5">
+                          <ShowPlaylist tracks={showTracks} dark={live} />
+                        </div>
+                      )}
                       <ScheduleRowPresenter show={s} />
                     </div>
                   </li>

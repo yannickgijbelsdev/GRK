@@ -122,7 +122,7 @@ const CustomAudioPlayer = ({ src, title, totalSeconds }) => {
         onClick={toggle}
         aria-label={playing ? 'Pauzeren' : 'Afspelen'}
         className="flex-shrink-0 w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center text-white shadow-lg hover:scale-105 transition-transform"
-        style={{ background: 'linear-gradient(135deg,#2a5d99 0%,#4b8fcc 100%)' }}
+        style={{ background: '#2a5d99' }}
       >
         {playing ? <Pause size={24} fill="white" /> : <Play size={24} fill="white" className="ml-0.5" />}
       </button>
@@ -145,7 +145,7 @@ const CustomAudioPlayer = ({ src, title, totalSeconds }) => {
         >
           <div
             className="absolute left-0 top-0 h-full rounded-full"
-            style={{ width: `${progress}%`, background: 'linear-gradient(90deg,#2a5d99,#4b8fcc)' }}
+            style={{ width: `${progress}%`, background: '#2a5d99' }}
           />
         </div>
         <div className="flex items-center justify-between text-xs text-[#4a6480] mt-2 font-medium tabular-nums">

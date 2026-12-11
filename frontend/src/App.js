@@ -20,7 +20,7 @@ import LevensloopGenkListPage from './pages/LevensloopGenkListPage';
 import SportOpMaandagListPage from './pages/SportOpMaandagListPage';
 import PlaatPage from './pages/PlaatPage';
 import ProgrammingListPage from './pages/ProgrammingListPage';
-import PlayedPage from './pages/PlayedPage';
+import ListenPage from './pages/ListenPage';
 import SelectedPage from './pages/SelectedPage';
 import CookiesPage from './pages/CookiesPage';
 import PrivacyPage from './pages/PrivacyPage';
@@ -54,7 +54,8 @@ function App() {
                 <Route path="/tickets" element={<Navigate to="/events-tickets" replace />} />
                 <Route path="/tickets/*" element={<Navigate to="/events-tickets" replace />} />
                 <Route path="/programmering" element={<ProgrammingListPage />} />
-                <Route path="/gedraaid" element={<PlayedPage />} />
+                <Route path="/gedraaid" element={<Navigate to="/programmering" replace />} />
+                <Route path="/luister" element={<ListenPage />} />
                 <Route path="/selected" element={<SelectedPage />} />
                 <Route path="/cookies" element={<CookiesPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />

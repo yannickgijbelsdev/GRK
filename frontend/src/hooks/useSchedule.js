@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { sentenceCase } from '../lib/text';
 
 const DAY_API = 'https://clr.koodh.com/api/public/schedule/grk/grk/day';
 const DATE_API = 'https://clr.koodh.com/api/public/schedule/grk/grk/date';
@@ -14,10 +15,10 @@ const inflight = new Map();
 // existing UI components keep working unchanged.
 const adaptShow = (s) => ({
   ...s,
-  show_name: s.show_name || s.title || '',
-  presenter_names: Array.isArray(s.presenter_names)
+  show_name: sentenceCase(s.show_name || s.title || ''),
+  presenter_names: sentenceCase(Array.isArray(s.presenter_names)
     ? s.presenter_names.filter(Boolean).join(', ')
-    : (s.presenter_names || s.presenter || ''),
+    : (s.presenter_names || s.presenter || '')),
 });
 
 const genericFetch = (key, url, extract) => {

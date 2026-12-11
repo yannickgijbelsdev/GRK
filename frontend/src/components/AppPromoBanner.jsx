@@ -37,7 +37,7 @@ const AppPromoBanner = () => {
   return (
     <div
       className="fixed md:static top-2 left-2 right-2 z-[60] md:mt-2 mx-auto max-w-5xl rounded-2xl shadow-2xl ring-1 ring-black/10 overflow-hidden"
-      style={{ background: 'linear-gradient(135deg,#062a4a 0%,#1f5499 100%)' }}
+      style={{ background: '#0a3a6b' }}
       data-testid="app-promo-banner"
     >
       <div className="flex items-center gap-3 p-3 pr-2">

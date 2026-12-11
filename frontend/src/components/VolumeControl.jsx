@@ -10,7 +10,7 @@ import { Volume2, VolumeX, Volume1 } from 'lucide-react';
  *  - muted: boolean
  *  - onToggleMute: () => void
  */
-const VolumeControl = ({ value = 1, onChange, muted = false, onToggleMute }) => {
+const VolumeControl = ({ value = 1, onChange, muted = false, onToggleMute, dark = false }) => {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
   const closeTimer = useRef(null);
@@ -61,7 +61,7 @@ const VolumeControl = ({ value = 1, onChange, muted = false, onToggleMute }) => 
         }}
         aria-label={muted ? 'Geluid aan' : 'Geluid uit'}
         data-testid="volume-icon-btn"
-        className="w-10 h-10 rounded-full flex items-center justify-center text-[#2a5d99] hover:bg-[#e4ecf5] transition"
+        className={`w-10 h-10 rounded-full flex items-center justify-center transition ${dark ? 'text-white hover:bg-white/10' : 'text-[#2a5d99] hover:bg-[#e4ecf5]'}`}
       >
         <Icon size={20} />
       </button>

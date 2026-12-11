@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import PersistentPlayer from './PersistentPlayer';
 import AppPromoBanner from './AppPromoBanner';
 
 // Floating player at bottom of viewport, visible across all pages once user scrolls past hero.
 // Pushes itself up when the <footer> enters the viewport, so it never overlaps the footer.
 const StickyPlayer = () => {
+  const { pathname } = useLocation();
   const [show, setShow] = useState(false);
   const [footerOffset, setFooterOffset] = useState(0); // px to push the player up
 
@@ -30,6 +32,9 @@ const StickyPlayer = () => {
       window.removeEventListener('resize', onScroll);
     };
   }, []);
+
+  // The full player page has its own controls.
+  if (pathname.startsWith('/luister')) return null;
 
   return (
     <div

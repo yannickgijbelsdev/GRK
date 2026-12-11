@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { sentenceCase } from '../lib/text';
 
 const NOW_JSON_URL = 'https://clr.koodh.com/api/rds/grk/now-playing';
 const SHOW_URL = 'https://clr.koodh.com/api/rds/grk/live.json';
@@ -425,5 +426,11 @@ export const useNowOnAir = (intervalMs = 10000) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [intervalMs]);
 
-  return { show, presenter, track, history };
+  // All-caps strings from the RDS feed are shown in sentence case.
+  return useMemo(() => ({
+    show: sentenceCase(show),
+    presenter: { ...presenter, name: sentenceCase(presenter.name) },
+    track: { ...track, artist: sentenceCase(track.artist), title: sentenceCase(track.title) },
+    history: (history || []).map((t) => ({ ...t, artist: sentenceCase(t.artist), title: sentenceCase(t.title) })),
+  }), [show, presenter, track, history]);
 };

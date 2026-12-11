@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { sentenceCase } from '../lib/text';
 
 // Server-side source of truth for "Gedraaid". The FastAPI backend runs a
 // 10s poller against clr.koodh.com and persists every new track to Mongo,
@@ -134,5 +135,9 @@ export const useRecentPlays = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { tracks, loading };
+  const cased = useMemo(
+    () => tracks.map((t) => ({ ...t, artist: sentenceCase(t.artist), title: sentenceCase(t.title) })),
+    [tracks],
+  );
+  return { tracks: cased, loading };
 };

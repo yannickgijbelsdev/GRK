@@ -265,7 +265,7 @@ const PlaatPage = () => {
                 disabled={submitting}
                 data-testid="request-song-submit"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white shadow-md hover:shadow-lg transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                style={{ background: 'linear-gradient(135deg,#2a5d99,#4b8fcc)' }}
+                style={{ background: '#2a5d99' }}
               >
                 {submitting && <Loader2 size={18} className="animate-spin" />}
                 Verstuur aanvraag

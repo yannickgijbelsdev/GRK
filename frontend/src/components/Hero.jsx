@@ -3,6 +3,8 @@ import { Play, Pause } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 import { useNowOnAir } from '../hooks/useNowOnAir';
 import { useShowVideo } from '../hooks/useShowVideo';
+import { useCurrentSlot } from '../hooks/useCurrentSlot';
+import { Link } from 'react-router-dom';
 import CoverImage from './CoverImage';
 import VinylRecord from './VinylRecord';
 import ShowVideo from './ShowVideo';
@@ -10,77 +12,80 @@ import PresenterStack, { usePresenterSlots } from './PresenterStack';
 import heroRings from '../data/heroRings.json';
 import Snowflakes from './Snowflakes';
 
-const fmtTime = (d) => {
-  if (!d) return '';
-  // Format in Europe/Brussels timezone
-  return new Intl.DateTimeFormat('nl-NL', {
-    timeZone: 'Europe/Brussels',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(d);
-};
-
+/**
+ * Full-bleed home header: big show name + presenter(s) on the right, in the
+ * spirit of a commercial radio homepage. Rings and snow sit behind
+ * everything; the presenter cutout stands on the bottom edge.
+ */
 const Hero = () => {
   const { playing, toggle } = usePlayer();
-  const { show, presenter, track, history } = useNowOnAir();
-  const [peekOpen, setPeekOpen] = React.useState(false);
-  // "Zonet gedraaid" — the most recent entry in history whose artist/title
-  // differs from the current one on air.
-  const prevTrack = React.useMemo(() => {
-    if (!history || !history.length) return null;
-    const cur = `${(track?.artist || '').toLowerCase()}|${(track?.title || '').toLowerCase()}`;
-    return history.find((t) => `${(t.artist || '').toLowerCase()}|${(t.title || '').toLowerCase()}` !== cur) || null;
-  }, [history, track]);
-  const prevTrackTime = React.useMemo(() => {
-    if (!prevTrack?.time) return '';
-    const d = new Date(prevTrack.time);
-    return Number.isFinite(d.getTime()) ? fmtTime(d) : '';
-  }, [prevTrack]);
+  const { show, presenter, track } = useNowOnAir();
   const showVideo = useShowVideo();
   const hasVideo = !!showVideo;
+  const slot = useCurrentSlot();
 
-  // New multi-presenter slot API: /api/rds/grk/presenter-image/{1,2,3}.png.
-  // Hook resolves which slots currently have content. Falls back to the
-  // legacy single-image path when nothing is populated so the hero keeps
-  // showing *something* during handover windows.
   const liveSlots = usePresenterSlots('https://clr.koodh.com/api/rds/grk/presenter-image/');
-  const hasLiveSlots = liveSlots.length > 0;
+  const hasPresenterImg = !hasVideo && liveSlots.length > 0;
+  const showVinyl = !hasVideo && presenter.checked && !hasPresenterImg;
 
   const showName = show || '';
   const hostName = presenter.name || '';
-  // Only render the presenter imagery once the multi-slot probe has
-  // returned real cutouts. The legacy single composite JPG is much
-  // bigger than the overlapped duo layout, so showing it as a fallback
-  // caused a visible "big then small" flash on load.
-  const hasPresenterImg = !hasVideo && hasLiveSlots;
-  const showVinyl = !hasVideo && presenter.checked && !hasPresenterImg;
   const trackArtist = track.artist || '';
   const trackTitle = track.title || '';
-  const startedAt = fmtTime(track.startedAt);
+
+  // "Luister live" opens the full player page and starts the stream there.
+  const playButton = playing ? (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label="Pauzeren"
+      data-testid="hero-play-btn"
+      className="inline-flex items-center gap-3 rounded-full bg-white text-[#062a4a] pl-2 pr-6 py-2 shadow-xl hover:scale-[1.03] transition-transform"
+    >
+      <span className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#2a5d99] text-white flex items-center justify-center">
+        <Pause size={22} fill="white" />
+      </span>
+      <span className="font-bold text-base md:text-lg">Pauzeer</span>
+    </button>
+  ) : (
+    <Link
+      to="/luister"
+      state={{ autoplay: true }}
+      data-testid="hero-play-btn"
+      className="inline-flex items-center gap-3 rounded-full bg-white text-[#062a4a] pl-2 pr-6 py-2 shadow-xl hover:scale-[1.03] transition-transform"
+    >
+      <span className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#2a5d99] text-white flex items-center justify-center">
+        <Play size={22} fill="white" className="ml-1" />
+      </span>
+      <span className="font-bold text-base md:text-lg">Luister live</span>
+    </Link>
+  );
+
+  const nowPlaying = trackTitle ? (
+    <div className="flex items-center gap-3 min-w-0">
+      <div className="flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden ring-1 ring-white/20" aria-hidden="true">
+        <CoverImage src={track.cover} alt={trackTitle} />
+      </div>
+      <div className="min-w-0">
+        <div className="text-[10px] font-semibold text-white/60">Nu speelt</div>
+        <div className="text-white text-sm md:text-base font-bold leading-tight truncate max-w-[240px]">{trackTitle}</div>
+        <div className="text-white/70 text-xs md:text-sm leading-tight truncate max-w-[240px]">{trackArtist}</div>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <section
-      className="relative overflow-x-clip"
+      className="relative overflow-hidden"
       style={{
-        background:
-          'linear-gradient(180deg,#062a4a 0%,#0a3a6b 45%,#1f5499 80%,#2c6db8 100%)',
-        // Regular hero uses a fixed viewport height. When the livestream video
-        // is up, grow the hero enough to comfortably fit the video (which is
-        // anchored 160px from the top) plus a small bottom breathing room.
-        height: hasVideo ? 'auto' : '68vh',
-        minHeight: hasVideo
-          ? 'calc(min(92vw, 1280px) * 9 / 16 + 320px)'
-          : '600px',
+        background: '#0a3a6b',
+        height: hasVideo ? 'auto' : 'min(92vh, 880px)',
+        minHeight: hasVideo ? 'calc(min(92vw, 1280px) * 9 / 16 + 320px)' : '640px',
       }}
     >
-      {/* Decorative dark sphere + softly pulsing concentric rings.
-          Each ring uses SMIL to grow/pulse from the inside outward
-          via a staggered animation delay. Hidden while the livestream
-          video is up so the video sits on a clean background. */}
+      {/* Background: pulsing rings with tiny snow behind everything */}
       {!hasVideo && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-          <div className="blend-sphere" />
           <svg
             className="absolute inset-0 w-full h-full"
             viewBox={heroRings.viewBox.join(' ')}
@@ -101,132 +106,66 @@ const Hero = () => {
               ))}
             </g>
           </svg>
-          {/* Tiny drifting snow — behind the vinyl and presenter (z-5 / z-6) */}
           <Snowflakes />
         </div>
       )}
 
-      {/* Livestream video — only when an embed is configured for the current
-          show. Replaces the presenter / vinyl visual completely. */}
+      {/* Livestream video replaces the presenter / vinyl completely. */}
       {hasVideo && (
-        <ShowVideo
-          embedUrl={showVideo.embedUrl}
-          title={showVideo.title || showName}
-        />
+        <>
+          <ShowVideo embedUrl={showVideo.embedUrl} title={showVideo.title || showName} />
+          <div className="relative z-30 flex flex-wrap items-center justify-center gap-6 px-6 pb-10 pt-6">
+            {playButton}
+            {nowPlaying}
+          </div>
+        </>
       )}
 
-      {/* Vinyl record — only shown after we've confirmed there's no presenter image. Once mounted it stays mounted to keep the spin animation continuous. */}
-      {showVinyl && (
-        <div
-          className="pointer-events-none absolute left-1/2 top-1/2 z-[5] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700"
-          style={{ opacity: hasPresenterImg ? 0 : 1 }}
-          aria-hidden="true"
-        >
-          <VinylRecord
-            cover={track.cover}
-            alt={track.title || ''}
-            style={{ width: 'min(58vh, 460px, 68vw)', height: 'min(58vh, 460px, 68vw)' }}
-          />
-        </div>
-      )}
-
-      {/* Presenter image — PresenterStack handles both the new per-slot API
-          and a single-image fallback via a one-entry slots array. */}
+      {/* Presenter(s): stand on the bottom edge, right half on desktop. */}
       {hasPresenterImg && (
-        <div className="hero-presenter z-[6] pointer-events-none" aria-hidden="true">
+        <div className="hero-stage z-[6]" aria-hidden="true">
           <PresenterStack
             slots={liveSlots}
+            className="presenter-stack--inside"
             data-testid="hero-presenter-stack"
           />
         </div>
       )}
 
-      {/* Show title + presenter name — absolutely anchored to the bottom
-          of the hero so the vertical distance to the "Zonet gedraaid"
-          peek is identical on every viewport. 4.5rem covers the sticky
-          player card + its 24px peek, then 5cm of breathing room keeps
-          the title clear of the presenter's face regardless of hero
-          height. Only rendered when no livestream video is active. */}
+      {/* No presenter: spinning record in the same spot. */}
+      {showVinyl && (
+        <div className="hero-vinyl z-[5]" aria-hidden="true">
+          <VinylRecord
+            cover={track.cover}
+            alt={trackTitle}
+            style={{ width: 'min(52vh, 480px, 70vw)', height: 'min(52vh, 480px, 70vw)' }}
+          />
+        </div>
+      )}
+
+      {/* Show info */}
       {!hasVideo && (
-        <div
-          className="absolute inset-x-0 z-20 px-6 md:px-8 pointer-events-none"
-          style={{ bottom: 'calc(4.5rem + 2cm)' }}
-        >
-          <div className="max-w-4xl mx-auto">
-            <div style={{ maxWidth: '480px' }}>
-              <h1
-                className="text-white font-black tracking-tight leading-[0.95] break-words drop-shadow-[0_2px_20px_rgba(0,0,0,0.45)]"
-                style={{ fontSize: 'clamp(2.6rem, 6vw, 4.25rem)' }}
-              >
-                {showName}
-              </h1>
-              {hostName && (
-                <p className="text-white/90 text-sm sm:text-base md:text-xl mt-2 md:mt-4 font-medium drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]">
-                  met {hostName}
-                </p>
-              )}
+        <div className="relative z-20 h-full max-w-7xl mx-auto px-6 lg:px-10 pt-28 md:pt-0 flex md:items-center pointer-events-none">
+          <div className="w-full md:w-[52%] md:pt-16 pointer-events-auto">
+            <div className="flex flex-wrap items-center gap-3 mb-4 md:mb-6">
+              {slot && <span className="text-white/75 text-base md:text-lg font-semibold tabular-nums">{slot}</span>}
+            </div>
+            <h1
+              className="text-white font-black tracking-tight leading-[0.9] break-words"
+              style={{ fontSize: 'clamp(2.75rem, 7.2vw, 7rem)' }}
+            >
+              {showName}
+            </h1>
+            {hostName && (
+              <p className="text-white/85 text-lg md:text-2xl mt-3 md:mt-5 font-medium">met {hostName}</p>
+            )}
+            <div className="mt-6 md:mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+              {playButton}
+              <div className="hidden md:block">{nowPlaying}</div>
             </div>
           </div>
         </div>
       )}
-
-      <div className="absolute left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 z-30 px-4 w-full max-w-fit">
-        <div className="relative w-full max-w-md mx-auto group">
-          {prevTrack && (
-            <button
-              type="button"
-              data-testid="hero-last-played"
-              onClick={() => setPeekOpen((v) => !v)}
-              aria-label="Zonet gedraaid tonen"
-              className={`absolute left-2 right-2 bottom-full z-0 bg-white rounded-2xl shadow-md ring-1 ring-black/5 px-3 py-2 mb-1 flex items-center gap-3 text-left transition-transform duration-300 ease-out origin-bottom md:group-hover:shadow-xl ${peekOpen ? 'translate-y-0 scale-[1.06]' : 'translate-y-[calc(100%-24px)]'} md:group-hover:translate-y-0 md:group-hover:scale-[1.06]`}
-            >
-              <div className="flex-shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-lg overflow-hidden">
-                <CoverImage src={prevTrack.cover} alt={prevTrack.title || ''} />
-              </div>
-              <div className="min-w-0 pr-2 flex-1">
-                <div className="text-[9px] uppercase tracking-wider font-semibold text-[#2a5d99] flex items-center gap-1.5">
-                  <span>Zonet gedraaid</span>
-                  {prevTrackTime && (
-                    <span className="text-[#4a6480] font-medium normal-case tracking-normal tabular-nums">
-                      · {prevTrackTime}
-                    </span>
-                  )}
-                </div>
-                <div className="text-[#062a4a] text-sm font-semibold leading-tight truncate">
-                  {prevTrack.title}
-                </div>
-                <div className="text-[#4a6480] text-xs leading-tight truncate">
-                  {prevTrack.artist}
-                </div>
-              </div>
-            </button>
-          )}
-          <div className="relative z-10 bg-white rounded-2xl shadow-2xl p-3 md:p-4 flex items-center gap-3 md:gap-4 ring-1 ring-black/5">
-            <div className="flex-shrink-0 w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden" aria-hidden="true">
-              <CoverImage src={track.cover} alt={trackTitle} />
-            </div>
-            <button
-              onClick={toggle}
-              aria-label={playing ? 'Pauzeren' : 'Afspelen'}
-              className="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center text-white shadow-lg hover:scale-105 transition-transform"
-              style={{ background: 'linear-gradient(135deg,#2a5d99 0%,#4b8fcc 100%)' }}
-            >
-              {playing ? <Pause size={20} fill="white" /> : <Play size={20} fill="white" className="ml-0.5" />}
-            </button>
-            <div className="min-w-0 pr-3 flex-1">
-              <div className="text-[10px] uppercase tracking-wider font-semibold text-[#2a5d99]">
-                Nu speelt{startedAt ? ` · sinds ${startedAt}` : ''}
-              </div>
-              <div className="text-[#062a4a] text-base md:text-lg font-bold leading-tight truncate max-w-[280px] mt-0.5">
-                {trackTitle}
-              </div>
-              <div className="text-[#4a6480] text-xs md:text-sm leading-tight truncate max-w-[280px]">
-                {trackArtist}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </section>
   );
 };

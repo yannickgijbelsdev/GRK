@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { Instagram, Facebook, Radio } from 'lucide-react';
 import { useCookieConsent } from '../context/CookieConsentContext';
 
-const HEADING = 'text-white/60 text-xs uppercase tracking-[0.18em] font-semibold mb-4';
+const HEADING = 'text-white/60 text-sm font-semibold mb-4';
 const SOCIAL = 'w-9 h-9 rounded-full border border-white/25 flex items-center justify-center hover:bg-white/10 transition-colors';
 
 const Footer = () => {
   const { openPreferences } = useCookieConsent();
   return (
-    <footer className="relative overflow-hidden text-white" style={{ background: 'linear-gradient(180deg,#062a4a 0%,#0a3a6b 100%)' }}>
+    <footer className="relative overflow-hidden text-white" style={{ background: '#062a4a' }}>
       {/* Animated rings — same effect as the header */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         {[300, 500, 700, 900, 1100, 1300, 1500].map((size, i) => (
@@ -56,7 +56,6 @@ const Footer = () => {
           <h3 className={HEADING}>Radio</h3>
           <ul className="space-y-2.5 text-sm">
             <li><Link to="/programmering" className="hover-pulse">Programma&apos;s</Link></li>
-            <li><Link to="/gedraaid" className="hover-pulse">Gedraaid</Link></li>
             <li><Link to="/events-tickets" className="hover-pulse">Events &amp; Tickets</Link></li>
           </ul>
         </nav>

@@ -9,13 +9,6 @@ const PalmTreesBg = () => (
       className="absolute inset-0 w-full h-full object-cover opacity-20"
       style={{ mixBlendMode: 'screen', filter: 'hue-rotate(-10deg) saturate(0.45) brightness(1.05)' }}
     />
-    <div
-      className="absolute inset-0"
-      style={{
-        background:
-          'radial-gradient(120% 90% at 50% 100%, rgba(74,143,220,0.35) 0%, rgba(74,143,220,0) 60%), linear-gradient(180deg, rgba(6,42,74,0.4) 0%, rgba(6,42,74,0) 40%)',
-      }}
-    />
   </div>
 );
 
@@ -33,7 +26,7 @@ const ClubGenkOnStagePromo = ({ imageSrc = '/assets/club-genk-on-stage.png' }) =
       <div className="max-w-6xl mx-auto px-6 lg:px-10 py-10 md:py-14">
         <div
           className="grid grid-cols-1 md:grid-cols-2 rounded-3xl overflow-hidden shadow-2xl ring-1 ring-[#0a3a6b]/20"
-          style={{ background: 'linear-gradient(135deg,#062a4a 0%,#0a3a6b 55%,#1f5499 100%)' }}
+          style={{ background: '#0a3a6b' }}
         >
           <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[360px] overflow-hidden">
             <PalmTreesBg />
@@ -46,7 +39,7 @@ const ClubGenkOnStagePromo = ({ imageSrc = '/assets/club-genk-on-stage.png' }) =
             />
           </div>
           <div className="relative p-7 md:p-10 lg:p-14 flex flex-col justify-center">
-            <p className="text-white/80 text-xs md:text-sm font-bold tracking-[0.18em] uppercase mb-3 md:mb-4">
+            <p className="text-white/80 text-xs md:text-sm font-bold mb-3 md:mb-4">
               Club Genk On Stage
             </p>
             <h2 className="text-white font-black leading-[1.04] tracking-tight text-3xl md:text-4xl lg:text-5xl">
