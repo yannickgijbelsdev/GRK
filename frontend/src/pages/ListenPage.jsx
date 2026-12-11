@@ -69,15 +69,15 @@ const ListenPage = () => {
     <>
       <SEO title="Luister live" description="Luister live naar GRK, the feelgood station." url="https://grk.fm/luister" />
       <section className="bg-white text-[#062a4a] min-h-screen">
-        {/* Show on air, as a tab */}
-        <div className="relative border-b border-[#e4ecf5]">
+        {/* Show on air */}
+        <div className="relative">
           <img
             src="/assets/grk-logo.png"
             alt="GRK"
             className="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 h-10 w-10 md:h-12 md:w-12 object-contain"
           />
           <div className="flex justify-center pl-16 md:pl-0">
-            <div className="flex items-center gap-3 px-6 md:px-10 pt-4 pb-3 border-b-[3px] border-[#2a5d99] -mb-px max-w-full">
+            <div className="flex items-center gap-3 px-6 md:px-10 pt-4 pb-3 max-w-full">
               <div className="relative w-11 h-11 flex-shrink-0 rounded-full overflow-hidden bg-[#f0f4fa]" aria-hidden="true">
                 {liveSlots.length > 0 && <PresenterStack slots={liveSlots} className="presenter-stack--inside" />}
               </div>
