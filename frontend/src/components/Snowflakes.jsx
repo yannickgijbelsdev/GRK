@@ -14,9 +14,9 @@ const seeded = (seed) => {
   };
 };
 
-const Snowflakes = ({ count = 55 }) => {
+const Snowflakes = ({ count = 55, seed = 1074, fall }) => {
   const flakes = useMemo(() => {
-    const rnd = seeded(1074);
+    const rnd = seeded(seed);
     return Array.from({ length: count }, (_, i) => ({
       id: i,
       left: rnd() * 100, // %
@@ -28,10 +28,14 @@ const Snowflakes = ({ count = 55 }) => {
       blur: rnd() > 0.65 ? 1 : 0, // a few slightly out of focus
       y: 4 + rnd() * 88, // % — static position for reduced motion
     }));
-  }, [count]);
+  }, [count, seed]);
 
   return (
-    <div className="snowfield" aria-hidden="true">
+    <div
+      className="snowfield"
+      aria-hidden="true"
+      style={fall ? { '--fall': fall } : undefined}
+    >
       {flakes.map((f) => (
         <span
           key={f.id}

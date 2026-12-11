@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useNewsArticles } from '../hooks/useNews';
 import NewsCard from './NewsCard';
+import Snowflakes from './Snowflakes';
 
 const NewsSection = ({
   title = 'Nieuws uit de buurt',
@@ -19,6 +20,7 @@ const NewsSection = ({
   titleAdornment = null,        // ReactNode shown next to the section title
   emptyState = null,            // ReactNode rendered when no articles are available
   hideWhenEmpty = false,        // Render nothing until articles exist
+  dark = false,                 // Dark blue background with subtle snow
 }) => {
   const { articles, loading } = useNewsArticles(category);
   // When a leading tile is shown it takes up `leadingTileSpan` cards worth of
@@ -29,11 +31,15 @@ const NewsSection = ({
   if (hideWhenEmpty && items.length === 0 && !leadingTile) return null;
 
   return (
-    <section className={`py-16 md:py-20 ${background ? 'bg-[#f0f4fa]' : ''} ${bottomSpacing ? 'page-pad-bottom' : ''}`}>
-      <div className="max-w-7xl mx-auto px-6 lg:px-10">
+    <section
+      className={`py-16 md:py-20 ${dark ? 'relative overflow-hidden' : ''} ${background && !dark ? 'bg-[#f0f4fa]' : ''} ${bottomSpacing ? 'page-pad-bottom' : ''}`}
+      style={dark ? { background: 'linear-gradient(180deg,#0a3a6b 0%,#062a4a 100%)' } : undefined}
+    >
+      {dark && <Snowflakes count={40} seed={2207} fall="calc(100cqh + 24px)" />}
+      <div className={`max-w-7xl mx-auto px-6 lg:px-10 ${dark ? 'relative' : ''}`}>
         {showHeader && (
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-10">
-            <h2 className="text-[#062a4a] text-3xl md:text-4xl font-black">{title}</h2>
+            <h2 className={`${dark ? 'text-white' : 'text-[#062a4a]'} text-3xl md:text-4xl font-black`}>{title}</h2>
             {titleAdornment && <div className="flex-shrink-0">{titleAdornment}</div>}
           </div>
         )}
@@ -65,7 +71,7 @@ const NewsSection = ({
         )}
         {showMore && !isEmpty && (
           <div className="flex justify-end mt-8">
-            <Link to={basePath} className="inline-flex items-center gap-2 text-[#062a4a] font-semibold hover:gap-3 transition-all">
+            <Link to={basePath} className={`inline-flex items-center gap-2 ${dark ? 'text-white' : 'text-[#062a4a]'} font-semibold hover:gap-3 transition-all`}>
               {moreLabel}
               <span className="w-8 h-8 rounded-full flex items-center justify-center" style={{background:'linear-gradient(135deg,#2a5d99,#4b8fcc)'}}>
                 <ArrowRight size={16} className="text-white"/>

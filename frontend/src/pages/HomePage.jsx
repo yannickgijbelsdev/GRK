@@ -47,6 +47,7 @@ const HomePage = () => {
         category="nieuws-uit-de-buurt"
         basePath="/nieuws"
         moreLabel="Meer nieuws uit de buurt"
+        dark
       />
       <NewsSection
         title="Social Club"

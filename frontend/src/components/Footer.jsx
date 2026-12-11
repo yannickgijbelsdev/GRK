@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { Instagram, Facebook, Radio } from 'lucide-react';
 import { useCookieConsent } from '../context/CookieConsentContext';
 
+const HEADING = 'text-white/60 text-xs uppercase tracking-[0.18em] font-semibold mb-4';
+const SOCIAL = 'w-9 h-9 rounded-full border border-white/25 flex items-center justify-center hover:bg-white/10 transition-colors';
+
 const Footer = () => {
   const { openPreferences } = useCookieConsent();
   return (
@@ -23,104 +26,96 @@ const Footer = () => {
         ))}
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-6 lg:px-10 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
-        <div className="space-y-6">
+      <div className="relative max-w-7xl mx-auto px-6 lg:px-10 pt-14 pb-10 grid grid-cols-2 md:grid-cols-12 gap-x-8 gap-y-10">
+        {/* Brand */}
+        <div className="col-span-2 md:col-span-4 space-y-5">
+          <img src="/assets/grk-logo.png" alt="GRK" className="h-16 w-16 object-contain" />
+          <p className="text-white/70 text-sm leading-relaxed max-w-xs">
+            De stadsradio van Genk &mdash; the feelgood station.
+          </p>
           <div className="flex items-center gap-3">
-            <img src="/assets/grk-logo.png" alt="GRK" className="h-16 w-16 object-contain" />
-          </div>
-          <div className="flex items-center gap-5">
-            <a href="https://www.instagram.com/radio.grk/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center hover:bg-white/10 transition-colors"><Instagram size={18}/></a>
-            <a href="https://www.facebook.com/RadioGRK/?locale=nl_BE" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center hover:bg-white/10 transition-colors"><Facebook size={18}/></a>
-            <a href="https://radioplayer.be/nl" target="_blank" rel="noopener noreferrer" aria-label="Radioplayer" className="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center hover:bg-white/10 transition-colors"><Radio size={18}/></a>
+            <a href="https://www.instagram.com/radio.grk/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className={SOCIAL}><Instagram size={17}/></a>
+            <a href="https://www.facebook.com/RadioGRK/?locale=nl_BE" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className={SOCIAL}><Facebook size={17}/></a>
+            <a href="https://radioplayer.be/nl" target="_blank" rel="noopener noreferrer" aria-label="Radioplayer" className={SOCIAL}><Radio size={17}/></a>
           </div>
         </div>
 
-        <div className="space-y-3">
-          <h3 className="text-white/70 text-xs uppercase tracking-[0.18em] font-semibold">Luister via</h3>
-          <ul className="space-y-2 text-white">
-            <li className="flex items-baseline gap-3">
-              <span className="text-white/60 text-xs w-20 flex-shrink-0">FM</span>
-              <span className="font-semibold">107.4 FM <span className="text-white/70 font-normal">— Genk</span></span>
-            </li>
-            <li className="flex items-baseline gap-3">
-              <span className="text-white/60 text-xs w-20 flex-shrink-0">DAB+</span>
-              <span className="font-semibold">Limburg</span>
-            </li>
-            <li className="flex items-baseline gap-3">
-              <span className="text-white/60 text-xs w-20 flex-shrink-0">App</span>
-              <a
-                href="https://www.radioplayer.be"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold hover-pulse"
-              >
-                Radioplayer
-              </a>
-            </li>
-            <li className="flex items-baseline gap-3">
-              <span className="text-white/60 text-xs w-20 flex-shrink-0">Online</span>
-              <Link to="/" className="font-semibold hover-pulse">grk.fm</Link>
-            </li>
-            <li className="flex items-baseline gap-3 pt-2">
-              <span className="text-white/60 text-xs w-20 flex-shrink-0">Contact</span>
-              <a
-                href="mailto:info@grk.fm"
-                className="font-semibold hover-pulse"
-                data-testid="footer-contact-email"
-              >
-                info@grk.fm
-              </a>
-            </li>
+        {/* Nieuws */}
+        <nav className="md:col-span-2" aria-label="Nieuws">
+          <h3 className={HEADING}>Nieuws</h3>
+          <ul className="space-y-2.5 text-sm">
+            <li><Link to="/nieuws" className="hover-pulse">Nieuws uit de buurt</Link></li>
+            <li><Link to="/social-club" className="hover-pulse">Social Club</Link></li>
+            <li><Link to="/sport-op-maandag" className="hover-pulse">Sport op maandag</Link></li>
+            <li><Link to="/club-genk-on-stage" className="hover-pulse">Club Genk On Stage</Link></li>
           </ul>
-        </div>
+        </nav>
 
-        <div className="md:text-right space-y-4">
-          <div className="flex flex-wrap md:justify-end gap-x-8 gap-y-3">
-            <Link to="/nieuws" className="hover-pulse text-white">Nieuws uit de buurt</Link>
-            <Link to="/club-genk-on-stage" className="hover-pulse text-white">Club Genk On Stage</Link>
-            <Link to="/social-club" className="hover-pulse text-white">Social Club</Link>
-            <Link to="/sport-op-maandag" className="hover-pulse text-white">Sport op maandag</Link>
-            <Link to="/events-tickets" className="hover-pulse text-white">Events &amp; Tickets</Link>
-            <Link to="/programmering" className="hover-pulse text-white">Programma&apos;s</Link>
-            <Link to="/gedraaid" className="hover-pulse text-white">Gedraaid</Link>
-          </div>
-          <div className="flex flex-wrap md:justify-end gap-x-8 gap-y-3 text-white/80 text-sm pt-2">
-            <Link to="/voorwaarden" className="hover-pulse">Algemene voorwaarden</Link>
-            <Link to="/privacy" className="hover-pulse">Privacybeleid</Link>
-            <Link to="/cookies" className="hover-pulse">Cookies</Link>
+        {/* Radio */}
+        <nav className="md:col-span-2" aria-label="Radio">
+          <h3 className={HEADING}>Radio</h3>
+          <ul className="space-y-2.5 text-sm">
+            <li><Link to="/programmering" className="hover-pulse">Programma&apos;s</Link></li>
+            <li><Link to="/gedraaid" className="hover-pulse">Gedraaid</Link></li>
+            <li><Link to="/events-tickets" className="hover-pulse">Events &amp; Tickets</Link></li>
+          </ul>
+        </nav>
+
+        {/* Luister via + contact */}
+        <div className="col-span-2 md:col-span-4">
+          <h3 className={HEADING}>Luister via</h3>
+          <dl className="grid grid-cols-[4.5rem_1fr] gap-y-2.5 text-sm">
+            <dt className="text-white/60">FM</dt>
+            <dd className="font-semibold">107.4 <span className="text-white/70 font-normal">&mdash; Genk</span></dd>
+            <dt className="text-white/60">DAB+</dt>
+            <dd className="font-semibold">Limburg</dd>
+            <dt className="text-white/60">App</dt>
+            <dd><a href="https://www.radioplayer.be" target="_blank" rel="noopener noreferrer" className="font-semibold hover-pulse">Radioplayer</a></dd>
+            <dt className="text-white/60">Online</dt>
+            <dd><Link to="/" className="font-semibold hover-pulse">grk.fm</Link></dd>
+            <dt className="text-white/60">Contact</dt>
+            <dd>
+              <a href="mailto:info@grk.fm" className="font-semibold hover-pulse" data-testid="footer-contact-email">info@grk.fm</a>
+            </dd>
+          </dl>
+        </div>
+      </div>
+
+      <div className="relative border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-xs text-white/60">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span>&copy; {new Date().getFullYear()} GRK</span>
+            <Link to="/voorwaarden" className="hover:text-white transition-colors">Algemene voorwaarden</Link>
+            <Link to="/privacy" className="hover:text-white transition-colors">Privacybeleid</Link>
+            <Link to="/cookies" className="hover:text-white transition-colors">Cookies</Link>
             <button
               type="button"
               onClick={openPreferences}
               data-testid="footer-cookie-prefs-btn"
-              className="hover-pulse text-white/80 hover:text-white text-left md:text-right"
+              className="hover:text-white transition-colors"
             >
               Cookie-voorkeuren
             </button>
           </div>
-        </div>
-      </div>
-      <div className="relative border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-xs text-white/60">
-          <span>&copy; {new Date().getFullYear()} GRK &mdash; the feelgood station.</span>
-          <div className="flex items-center gap-5 md:gap-7">
+          <div className="flex items-center gap-6">
             <img
               src="/assets/regio-plus-logo.png"
               alt="Regio+"
-              className="h-5 md:h-7 w-auto opacity-75 flex-shrink-0"
+              className="h-5 md:h-6 w-auto opacity-70 flex-shrink-0"
               data-testid="footer-regio-plus-logo"
             />
             <a
               href="https://koodh.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="opacity-75 hover:opacity-100 transition-opacity flex-shrink-0"
+              className="opacity-70 hover:opacity-100 transition-opacity flex-shrink-0"
               aria-label="Koodh"
               data-testid="footer-koodh-logo"
             >
               <img
                 src="/assets/koodh-logo.png"
                 alt="Koodh"
-                className="h-4 md:h-6 w-auto"
+                className="h-4 md:h-5 w-auto"
                 style={{ filter: 'brightness(0) invert(1)' }}
               />
             </a>

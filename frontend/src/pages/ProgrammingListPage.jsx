@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Repeat, ChevronLeft, ChevronRight, RotateCcw, Calendar as CalendarIcon } from 'lucide-react';
+import { Music2, ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import SEO from '../components/SEO';
 import { useDateSchedule } from '../hooks/useSchedule';
@@ -17,13 +17,13 @@ import {
 // Navigation lets the visitor skim up to ±28 days around today while the
 // shown schedule remains the recurring weekly programming.
 const WEEKDAYS = [
-  { id: 'maandag',   label: 'Maandag',   long: 'MAANDAG',   dowMon: 0 },
-  { id: 'dinsdag',   label: 'Dinsdag',   long: 'DINSDAG',   dowMon: 1 },
-  { id: 'woensdag',  label: 'Woensdag',  long: 'WOENSDAG',  dowMon: 2 },
-  { id: 'donderdag', label: 'Donderdag', long: 'DONDERDAG', dowMon: 3 },
-  { id: 'vrijdag',   label: 'Vrijdag',   long: 'VRIJDAG',   dowMon: 4 },
-  { id: 'zaterdag',  label: 'Zaterdag',  long: 'ZATERDAG',  dowMon: 5 },
-  { id: 'zondag',    label: 'Zondag',    long: 'ZONDAG',    dowMon: 6 },
+  { id: 'maandag',   label: 'Maandag', short: 'Ma',   long: 'MAANDAG',   dowMon: 0 },
+  { id: 'dinsdag',   label: 'Dinsdag', short: 'Di',   long: 'DINSDAG',   dowMon: 1 },
+  { id: 'woensdag',  label: 'Woensdag', short: 'Wo',  long: 'WOENSDAG',  dowMon: 2 },
+  { id: 'donderdag', label: 'Donderdag', short: 'Do', long: 'DONDERDAG', dowMon: 3 },
+  { id: 'vrijdag',   label: 'Vrijdag', short: 'Vr',   long: 'VRIJDAG',   dowMon: 4 },
+  { id: 'zaterdag',  label: 'Zaterdag', short: 'Za',  long: 'ZATERDAG',  dowMon: 5 },
+  { id: 'zondag',    label: 'Zondag', short: 'Zo',    long: 'ZONDAG',    dowMon: 6 },
 ];
 const DAY_IDS = WEEKDAYS.map((d) => d.id);
 // Hard cap: visitors can jump up to 28 days backward and 28 days forward
@@ -67,6 +67,22 @@ const mondayOf = (date) => {
 const dayIdFor = (date) => DAY_IDS[(date.getDay() + 6) % 7]; // Mon=0..Sun=6
 
 const fmtTime = (t) => (t || '').slice(0, 5).replace(/^0/, ''); // "08:00" → "8:00"
+
+const toMinutes = (t) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(t || '');
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
+
+// 'live' | 'past' | 'upcoming' for a show on the selected day.
+const showStatus = (s, isToday, nowMin) => {
+  if (!isToday) return 'upcoming';
+  const start = toMinutes(s.start_time);
+  let end = toMinutes(s.end_time);
+  if (start == null || end == null) return 'upcoming';
+  if (end <= start) end += 24 * 60; // runs past midnight
+  if (nowMin >= start && nowMin < end) return 'live';
+  return nowMin >= end ? 'past' : 'upcoming';
+};
 
 const fmtDayDate = (date) => {
   try {
@@ -130,52 +146,60 @@ const ScheduleRowPresenter = ({ show }) => {
   );
   if (liveSlots.length === 0) return null;
   return (
-    // Container is taller than the card so the presenter head can rise
-    // above the card like in the sticky player / hero, while the image
-    // bottom (feet) still sits on the card's bottom edge. Mobile uses a
-    // smaller slot (w-24) so the show name + presenter name have room
-    // to breathe; desktop keeps the big w-56 presence.
+    // Presenter stays fully inside the row card: top to bottom edge, in the
+    // right-hand slot reserved by the row's pr-32 / md:pr-44 padding.
     <div
-      className="pointer-events-none absolute right-2 md:right-6 bottom-0 w-32 md:w-56"
-      style={{ height: 'calc(100% + 5rem)', transform: 'translateX(1cm)' }}
+      className="pointer-events-none absolute right-0 top-0 bottom-0 w-28 md:w-44 overflow-hidden rounded-r-2xl"
       aria-hidden="true"
     >
-      <PresenterStack slots={liveSlots} className="presenter-stack--contain" />
+      <PresenterStack slots={liveSlots} className="presenter-stack--inside" />
     </div>
   );
 };
 
+const NavButton = ({ onClick, disabled, label, testId, children }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
+    aria-label={label}
+    data-testid={testId}
+    className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+      disabled ? 'text-[#c4cfdc] cursor-not-allowed' : 'text-[#2a5d99] hover:bg-[#f0f4fa]'
+    }`}
+  >
+    {children}
+  </button>
+);
+
 const ProgrammingListPage = () => {
-  // activeDate is the authoritative state. activeDay is derived from it.
+  // activeDate is the authoritative state; everything else is derived.
   const [activeDate, setActiveDateRaw] = useState(() => todayMidnight());
   const [pickerOpen, setPickerOpen] = useState(false);
   const setActiveDate = (d) => setActiveDateRaw(clampDate(d));
 
   const activeDayId = useMemo(() => dayIdFor(activeDate), [activeDate]);
-  const day = WEEKDAYS.find((d) => d.id === activeDayId) || WEEKDAYS[0];
   const activeDateIso = useMemo(() => fmtDateIso(activeDate), [activeDate]);
   const { shows, loading } = useDateSchedule(activeDateIso, activeDayId);
 
   const weekMonday = useMemo(() => mondayOf(activeDate), [activeDate]);
   const todayOffset = useMemo(() => diffDays(activeDate, todayMidnight()), [activeDate]);
+  const isToday = todayOffset === 0;
 
-  const canGoBack = todayOffset > -MAX_DAY_OFFSET;
-  const canGoForward = todayOffset < MAX_DAY_OFFSET;
-  const goPrevDay = () => setActiveDate(addDays(activeDate, -1));
-  const goNextDay = () => setActiveDate(addDays(activeDate, 1));
+  const canGoPrevWeek = todayOffset - 7 >= -MAX_DAY_OFFSET;
+  const canGoNextWeek = todayOffset + 7 <= MAX_DAY_OFFSET;
   const goPrevWeek = () => setActiveDate(addDays(activeDate, -7));
   const goNextWeek = () => setActiveDate(addDays(activeDate, 7));
   const goToday = () => setActiveDate(todayMidnight());
 
-  const canGoPrevWeek = todayOffset - 7 >= -MAX_DAY_OFFSET;
-  const canGoNextWeek = todayOffset + 7 <= MAX_DAY_OFFSET;
-
   const weekRangeLabel = useMemo(() => fmtWeekRange(weekMonday), [weekMonday]);
-  const activeDateLabel = useMemo(() => fmtDayDate(activeDate), [activeDate]);
-  const isToday = todayOffset === 0;
-  const showRecurringHint = !isToday;
+  const activeDayLabel = useMemo(() => fmtDayWithWeekday(activeDate), [activeDate]);
 
-  // Range constraints for the datepicker — ±28 days around today.
+  // Re-evaluated on every render; the page re-renders often enough (player
+  // rotation, data refresh) that the "live" badge stays accurate.
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+
   const minPickDate = useMemo(() => addDays(todayMidnight(), -MAX_DAY_OFFSET), []);
   const maxPickDate = useMemo(() => addDays(todayMidnight(), MAX_DAY_OFFSET), []);
 
@@ -183,43 +207,31 @@ const ProgrammingListPage = () => {
     <>
       <SEO title="Programma's" description="Onze volledige weekprogrammatie op GRK 107.4 FM en DAB+ in Limburg." url="https://grk.fm/programmering" />
       <PageHeader title="Programma's" subtitle="Hier vind je de hele programmatie terug." />
-      <section className="py-12 md:py-16 page-pad-bottom bg-white">
-        <div className="max-w-5xl mx-auto px-6 lg:px-10">
-          {/* Week navigation */}
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
-            <button
-              type="button"
-              onClick={goPrevWeek}
-              disabled={!canGoPrevWeek}
-              data-testid="week-prev-btn"
-              className={`inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white border font-semibold shadow-sm transition-all duration-200 self-start md:self-auto ${
-                canGoPrevWeek
-                  ? 'border-[#d8e4f0] text-[#062a4a] hover:shadow-md hover:border-[#2a5d99] cursor-pointer'
-                  : 'border-[#e4ecf5] text-[#a4b6ca] cursor-not-allowed opacity-60'
-              }`}
-            >
-              <ChevronLeft size={18} className={canGoPrevWeek ? 'text-[#2a5d99]' : 'text-[#a4b6ca]'} />
-              Vorige week
-            </button>
+      <section className="pb-16 md:pb-24 page-pad-bottom bg-[#f0f4fa]">
+        <div className="max-w-4xl mx-auto px-4 md:px-6">
+          {/* Control card: week switcher + day pills. Pulled up over the header. */}
+          <div className="relative -mt-10 md:-mt-12 bg-white rounded-3xl shadow-xl ring-1 ring-black/5 p-3 md:p-4">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <NavButton onClick={goPrevWeek} disabled={!canGoPrevWeek} label="Vorige week" testId="week-prev-btn">
+                <ChevronLeft size={20} />
+              </NavButton>
 
-            <div className="text-center order-first md:order-none">
-              <div className="text-[#4a6480] uppercase tracking-widest text-xs md:text-sm font-semibold">Week van</div>
-              <div
-                data-testid="week-range-label"
-                className="text-[#062a4a] text-lg md:text-xl font-bold tabular-nums"
-              >
-                {weekRangeLabel}
-              </div>
-              <div className="mt-1 flex items-center justify-center gap-3 flex-wrap">
+              <div className="flex items-center gap-2 md:gap-3 min-w-0">
+                <span
+                  data-testid="week-range-label"
+                  className="text-[#062a4a] text-sm md:text-base font-bold tabular-nums truncate"
+                >
+                  {weekRangeLabel}
+                </span>
                 <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
                   <PopoverTrigger asChild>
                     <button
                       type="button"
                       data-testid="date-picker-btn"
-                      className="inline-flex items-center gap-1.5 text-[#2a5d99] hover:text-[#062a4a] text-xs font-semibold"
+                      aria-label="Kies een datum"
+                      className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-[#2a5d99] hover:bg-[#f0f4fa]"
                     >
-                      <CalendarIcon size={13} />
-                      Kies een datum
+                      <CalendarIcon size={16} />
                     </button>
                   </PopoverTrigger>
                   <PopoverContent align="center" className="w-auto p-0" data-testid="date-picker-popover">
@@ -243,147 +255,144 @@ const ProgrammingListPage = () => {
                     type="button"
                     onClick={goToday}
                     data-testid="week-reset-btn"
-                    className="inline-flex items-center gap-1.5 text-[#2a5d99] hover:text-[#062a4a] text-xs font-semibold"
+                    className="flex-shrink-0 px-3 py-1 rounded-full bg-[#062a4a] text-white text-xs font-semibold hover:bg-[#0a3a6b] transition-colors"
                   >
-                    <RotateCcw size={13} />
                     Vandaag
                   </button>
                 )}
               </div>
+
+              <NavButton onClick={goNextWeek} disabled={!canGoNextWeek} label="Volgende week" testId="week-next-btn">
+                <ChevronRight size={20} />
+              </NavButton>
             </div>
 
-            <button
-              type="button"
-              onClick={goNextWeek}
-              disabled={!canGoNextWeek}
-              data-testid="week-next-btn"
-              className={`inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white border font-semibold shadow-sm transition-all duration-200 self-end md:self-auto ${
-                canGoNextWeek
-                  ? 'border-[#d8e4f0] text-[#062a4a] hover:shadow-md hover:border-[#2a5d99] cursor-pointer'
-                  : 'border-[#e4ecf5] text-[#a4b6ca] cursor-not-allowed opacity-60'
-              }`}
-            >
-              Volgende week
-              <ChevronRight size={18} className={canGoNextWeek ? 'text-[#2a5d99]' : 'text-[#a4b6ca]'} />
-            </button>
+            {/* Day pills */}
+            <div className="mt-3 grid grid-cols-7 gap-1 md:gap-2" role="tablist" aria-label="Dagen">
+              {WEEKDAYS.map((d) => {
+                const date = addDays(weekMonday, d.dowMon);
+                const outOfRange = diffDays(date, clampDate(date)) !== 0;
+                const active = activeDayId === d.id && !outOfRange;
+                const today = diffDays(date, todayMidnight()) === 0;
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={`${d.label} ${fmtDayDate(date)}`}
+                    onClick={() => !outOfRange && setActiveDate(date)}
+                    disabled={outOfRange}
+                    data-testid={`day-tab-${d.id}`}
+                    className={`relative flex flex-col items-center justify-center rounded-2xl py-2 md:py-3 transition-all duration-200 ${
+                      active
+                        ? 'text-white shadow-lg'
+                        : outOfRange
+                          ? 'text-[#c4cfdc] cursor-not-allowed'
+                          : 'text-[#4a6480] hover:bg-[#f0f4fa] hover:text-[#062a4a]'
+                    }`}
+                    style={active ? { background: 'linear-gradient(135deg,#0a3a6b 0%,#2a5d99 100%)' } : undefined}
+                  >
+                    <span className="text-[11px] md:text-xs uppercase tracking-wider font-semibold opacity-80">
+                      <span className="md:hidden">{d.short}</span>
+                      <span className="hidden md:inline">{d.label}</span>
+                    </span>
+                    <span className="text-lg md:text-2xl font-black tabular-nums leading-tight">{date.getDate()}</span>
+                    {today && (
+                      <span className={`absolute bottom-1 w-1 h-1 rounded-full ${active ? 'bg-white' : 'bg-[#2a5d99]'}`} />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Day tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3 mb-10">
-            {WEEKDAYS.map((d) => {
-              const date = addDays(weekMonday, d.dowMon);
-              const clamped = clampDate(date);
-              const outOfRange = diffDays(date, clamped) !== 0;
-              return (
-                <button
-                  key={d.id}
-                  onClick={() => !outOfRange && setActiveDate(date)}
-                  disabled={outOfRange}
-                  data-testid={`day-tab-${d.id}`}
-                  className={`px-4 md:px-5 py-2.5 rounded-2xl font-bold text-sm md:text-base transition-all duration-200 ${
-                    activeDayId === d.id && !outOfRange
-                      ? 'bg-white shadow-md text-[#062a4a] scale-105'
-                      : outOfRange
-                        ? 'text-[#c4cfdc] cursor-not-allowed'
-                        : 'text-[#4a6480] hover:text-[#062a4a] hover:bg-[#f0f4fa]'
-                  }`}
-                >
-                  {d.label}
-                </button>
-              );
-            })}
-          </div>
+          {/* Selected day */}
+          <h2
+            data-testid="day-title"
+            className="mt-10 mb-6 text-[#062a4a] text-2xl md:text-3xl font-black tracking-tight"
+          >
+            {activeDayLabel}
+            {isToday && <span className="ml-3 align-middle text-xs font-semibold uppercase tracking-widest text-[#2a5d99]">Vandaag</span>}
+          </h2>
 
-          {/* Day title with date + per-day arrows */}
-          <div className="mb-8 mt-12 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={goPrevDay}
-              disabled={!canGoBack}
-              data-testid="day-prev-btn"
-              aria-label="Vorige dag"
-              className={`flex-shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full bg-white border flex items-center justify-center shadow-sm transition-all ${
-                canGoBack
-                  ? 'border-[#d8e4f0] text-[#2a5d99] hover:shadow-md hover:border-[#2a5d99] cursor-pointer'
-                  : 'border-[#e4ecf5] text-[#a4b6ca] cursor-not-allowed opacity-60'
-              }`}
-            >
-              <ChevronLeft size={20} />
-            </button>
-            <h2
-              data-testid="day-title"
-              className="text-[#062a4a] text-2xl md:text-5xl font-black tracking-tight text-center flex-1 min-w-0"
-            >
-              <span className="truncate">{day.long}</span>
-              <span className="text-[#2a5d99] font-black"> · {activeDateLabel}</span>
-            </h2>
-            <button
-              type="button"
-              onClick={goNextDay}
-              disabled={!canGoForward}
-              data-testid="day-next-btn"
-              aria-label="Volgende dag"
-              className={`flex-shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full bg-white border flex items-center justify-center shadow-sm transition-all ${
-                canGoForward
-                  ? 'border-[#d8e4f0] text-[#2a5d99] hover:shadow-md hover:border-[#2a5d99] cursor-pointer'
-                  : 'border-[#e4ecf5] text-[#a4b6ca] cursor-not-allowed opacity-60'
-              }`}
-            >
-              <ChevronRight size={20} />
-            </button>
-          </div>
-
-          {/* Schedule cards */}
+          {/* Timeline */}
           {loading && shows.length === 0 ? (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="bg-white rounded-2xl shadow-sm border border-[#e4ecf5] p-4 md:p-5 flex items-center gap-4 md:gap-6 animate-pulse">
-                  <div className="flex-shrink-0 w-24 md:w-32 h-5 bg-[#e4ecf5] rounded" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-5 bg-[#e4ecf5] rounded w-2/3" />
-                    <div className="h-4 bg-[#e4ecf5] rounded w-1/3" />
-                  </div>
-                  <div className="w-16 h-16 md:w-20 md:h-20 rounded-xl bg-[#e4ecf5]" />
+                <div key={i} className="flex gap-4 animate-pulse">
+                  <div className="w-14 md:w-20 pt-5"><div className="h-4 bg-[#dde6f1] rounded" /></div>
+                  <div className="flex-1 h-24 bg-white rounded-2xl" />
                 </div>
               ))}
             </div>
           ) : shows.length === 0 ? (
-            <div className="text-center py-16 text-[#4a6480] flex flex-col items-center gap-3">
-              <Repeat size={28} className="text-[#2a5d99]" />
-              <p>Geen geprogrammeerde uitzendingen. We draaien non-stop muziek voor je!</p>
+            <div className="bg-white rounded-3xl p-10 text-center text-[#4a6480] flex flex-col items-center gap-3 shadow-sm">
+              <span className="w-12 h-12 rounded-full bg-[#f0f4fa] flex items-center justify-center">
+                <Music2 size={22} className="text-[#2a5d99]" />
+              </span>
+              <p className="font-semibold text-[#062a4a]">Geen programma&apos;s gepland</p>
+              <p className="text-sm">We draaien non-stop de beste muziek voor je.</p>
             </div>
           ) : (
-            <div className="space-y-14 pt-12 md:pt-16">
+            <ol className="relative">
               {shows.map((s, idx) => {
+                const status = showStatus(s, isToday, nowMin);
+                const live = status === 'live';
+                const past = status === 'past';
                 return (
-                  <div
+                  <li
                     key={`${s.start_time}-${idx}`}
-                    data-testid="schedule-row"
-                    className="relative bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-[#e4ecf5] min-h-[110px]"
+                    className={`relative flex gap-3 md:gap-5 pb-3 md:pb-4 ${past ? 'opacity-55' : ''}`}
                   >
-                    <div className="flex items-stretch gap-3 md:gap-6 p-4 md:p-5 pr-32 md:pr-44">
-                      {/* Desktop: time as a dedicated left column.
-                          Mobile hides this and shows a compact label
-                          above the show name instead so the show name
-                          itself has the full card width to breathe. */}
-                      <div className="hidden md:flex flex-shrink-0 w-32 items-center text-[#4a6480] font-semibold text-base tabular-nums">
-                        {fmtTime(s.start_time)} - {fmtTime(s.end_time)}
+                    {/* Time column */}
+                    <div className="w-12 md:w-20 flex-shrink-0 pt-5 md:pt-6 text-right">
+                      <div className={`text-sm md:text-base font-bold tabular-nums ${live ? 'text-[#2a5d99]' : 'text-[#062a4a]'}`}>
+                        {fmtTime(s.start_time)}
                       </div>
-                      <div className="flex-1 min-w-0 flex flex-col justify-center">
-                        <div className="md:hidden text-[11px] uppercase tracking-widest font-semibold text-[#2a5d99] tabular-nums mb-1">
-                          {fmtTime(s.start_time)} – {fmtTime(s.end_time)}
+                      <div className="text-[11px] md:text-xs text-[#7b8fa6] tabular-nums">{fmtTime(s.end_time)}</div>
+                    </div>
+
+                    {/* Rail */}
+                    <div className="relative w-3 flex-shrink-0 flex justify-center" aria-hidden="true">
+                      <span className="absolute top-0 bottom-0 w-px bg-[#d3deea]" />
+                      <span
+                        className={`relative mt-6 md:mt-7 w-3 h-3 rounded-full border-2 ${
+                          live ? 'bg-[#2a5d99] border-[#2a5d99] schedule-live-dot' : 'bg-[#f0f4fa] border-[#9fb4cb]'
+                        }`}
+                      />
+                    </div>
+
+                    {/* Card */}
+                    <div
+                      data-testid="schedule-row"
+                      className={`relative flex-1 min-w-0 rounded-2xl min-h-[92px] md:min-h-[108px] transition-shadow duration-200 ${
+                        live ? 'text-white shadow-xl' : 'bg-white shadow-sm hover:shadow-md'
+                      }`}
+                      style={live ? { background: 'linear-gradient(135deg,#062a4a 0%,#1f5499 100%)' } : undefined}
+                    >
+                      <div className="flex flex-col justify-center h-full p-4 md:p-5 pr-28 md:pr-44">
+                        {live && (
+                          <span className="inline-flex items-center gap-1.5 self-start mb-1.5 px-2 py-0.5 rounded-full bg-white/15 text-[10px] md:text-[11px] font-bold uppercase tracking-widest">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#ff5a5a] schedule-live-dot" />
+                            Nu live
+                          </span>
+                        )}
+                        <div className={`text-base md:text-xl font-bold leading-tight break-words ${live ? 'text-white' : 'text-[#062a4a]'}`}>
+                          {s.show_name}
                         </div>
-                        <div className="text-[#062a4a] text-lg md:text-xl font-bold leading-tight break-words">{s.show_name}</div>
                         {s.presenter_names && (
-                          <div className="text-[#4a6480] text-sm md:text-base mt-0.5 break-words">met {s.presenter_names}</div>
+                          <div className={`text-sm md:text-base mt-0.5 break-words ${live ? 'text-white/80' : 'text-[#4a6480]'}`}>
+                            met {s.presenter_names}
+                          </div>
                         )}
                       </div>
+                      <ScheduleRowPresenter show={s} />
                     </div>
-                    <ScheduleRowPresenter show={s} />
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           )}
         </div>
       </section>
