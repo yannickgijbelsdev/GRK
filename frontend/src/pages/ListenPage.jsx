@@ -118,31 +118,43 @@ const ListenPage = () => {
             )}
           </div>
 
-          {/* Last played */}
+          {/* Last played — same timeline style as the programme schedule */}
           <aside className="lg:col-span-5">
-            <div className="rounded-3xl bg-[#0a3a6b] ring-1 ring-white/10 p-6 md:p-7">
-              <h2 className="text-xl font-bold">Net gedraaid</h2>
-              {lastPlayed.length === 0 ? (
-                <p className="mt-4 text-white/70 text-sm">De playlist wordt opgehaald…</p>
-              ) : (
-                <ul className="mt-5 space-y-3">
-                  {lastPlayed.map((t, i) => (
-                    <li key={`${t.time}-${i}`} className="flex items-center gap-3 min-w-0">
-                      <span className="w-11 flex-shrink-0 text-xs text-white/60 tabular-nums">{fmtClock(t.time)}</span>
+            <h2 className="text-xl md:text-2xl font-black mb-5">Net gedraaid</h2>
+            {lastPlayed.length === 0 ? (
+              <p className="text-white/70 text-sm">De playlist wordt opgehaald…</p>
+            ) : (
+              <ol data-testid="listen-last-played">
+                {lastPlayed.map((t, i) => (
+                  <li key={`${t.time}-${i}`} className="relative flex gap-3 md:gap-4 pb-3">
+                    <div className="w-12 flex-shrink-0 pt-4 text-right text-sm font-bold tabular-nums">
+                      {fmtClock(t.time)}
+                    </div>
+                    <div className="relative w-3 flex-shrink-0 flex justify-center" aria-hidden="true">
+                      <span className="absolute top-0 bottom-0 w-px bg-white/20" />
+                      <span
+                        className={`relative mt-5 w-3 h-3 rounded-full border-2 ${
+                          i === 0 ? 'bg-white border-white' : 'bg-[#062a4a] border-white/50'
+                        }`}
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0 flex items-center gap-3 rounded-2xl bg-white p-2.5 pr-4 shadow-sm">
                       <div className="w-11 h-11 flex-shrink-0 rounded-lg overflow-hidden" aria-hidden="true">
                         <CoverImage src={t.cover} alt={t.title || ''} />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-sm font-semibold truncate">{t.title}</div>
-                        <div className="text-xs text-white/70 truncate">{t.artist}</div>
+                        <div className="text-sm md:text-base font-bold text-[#062a4a] leading-tight truncate">{t.title}</div>
+                        <div className="text-xs md:text-sm text-[#4a6480] leading-tight truncate">{t.artist}</div>
                       </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <div className="pl-[5.25rem] md:pl-[5.75rem] mt-2">
               <Link
                 to="/programmering"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-white text-[#062a4a] px-5 py-2.5 text-sm font-semibold hover:bg-white/90 transition"
+                className="inline-flex items-center gap-2 rounded-full bg-white text-[#062a4a] px-5 py-2.5 text-sm font-semibold hover:bg-white/90 transition"
               >
                 Bekijk de playlist
                 <ArrowRight size={16} />
