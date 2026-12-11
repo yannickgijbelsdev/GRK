@@ -15,8 +15,13 @@ const isAllCaps = (s) => hasLetters(s) && s === s.toUpperCase() && s !== s.toLow
  * "All I want for christmas is you"). Text that already has lowercase
  * letters is returned untouched, so normal titles keep their own casing.
  */
+// "Artist & . Other": a "Ft." / "Feat." that was replaced by "&" upstream
+// left its period behind. Drop that stray period.
+const tidy = (str) => str.replace(/&\s*\.(?=\s|$)/g, '&').replace(/\s{2,}/g, ' ');
+
 export const sentenceCase = (input) => {
   if (typeof input !== 'string') return input;
+  input = tidy(input);
   const s = input.trim();
   if (s.length < 2 || !isAllCaps(s)) return input;
   let first = true;
