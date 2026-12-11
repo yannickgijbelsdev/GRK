@@ -886,6 +886,11 @@ html { scroll-behavior: smooth; }
 @media (min-width: 1440px) {
   .hero-stage { right: calc((100vw - 1440px) / 2); width: 840px; }
 }
+/* Keep the record inside the content width on wide screens instead of
+   drifting to the far right edge of the window. */
+@media (min-width: 1280px) {
+  .hero-vinyl { right: calc((100vw - 1280px) / 2 + 4rem); }
+}
 /* Hero duo/trio: full stage height (trio slightly smaller), overlapping
    at the shoulders like everywhere else. */
 .hero-stage .presenter-stack--inside[data-count="2"] .presenter-stack-img { height: 100%; margin-inline: -33cqh; }
