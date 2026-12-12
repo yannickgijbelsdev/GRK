@@ -119,7 +119,12 @@ const ListenPage = () => {
           <div className="flex justify-center pl-16 md:pl-0">
             <div className="flex items-center gap-4 px-6 md:px-10 pt-5 pb-3 max-w-full">
               <div className="relative w-14 h-14 md:w-16 md:h-16 flex-shrink-0 rounded-full overflow-hidden bg-[#f0f4fa]" aria-hidden="true">
-                {liveSlots.length > 0 && <PresenterStack slots={liveSlots} className="presenter-stack--inside" />}
+                {liveSlots.length > 0 ? (
+                  <PresenterStack slots={liveSlots} className="presenter-stack--inside" />
+                ) : (
+                  // No presenter (or no show): keep the circle, with the GRK logo.
+                  <CoverImage src="" alt="GRK" />
+                )}
               </div>
               <div className="min-w-0">
                 <div className="text-lg md:text-xl font-bold leading-tight truncate" data-testid="listen-show-name">{showName}</div>

@@ -90,6 +90,29 @@ const probeImage = (url) =>
  *   `https://clr.koodh.com/api/rds/grk/presenter-image/` or
  *   `https://clr.koodh.com/api/rds/show/{id}/presenter-image/`.
  */
+// Last known presenters per photo source, kept for a while in localStorage.
+// A new page or the player popup shows them straight away (their images are
+// still in the browser cache) while the fresh check runs, instead of
+// starting empty and popping the presenters in seconds later.
+const SLOT_CACHE_KEY = 'grk-presenter-slots-v1';
+const SLOT_CACHE_TTL = 30 * 60 * 1000;
+const readSlotCache = (key) => {
+  try {
+    const all = JSON.parse(localStorage.getItem(SLOT_CACHE_KEY) || '{}');
+    const e = all[key];
+    return e && Date.now() - e.t < SLOT_CACHE_TTL ? e : null;
+  } catch { return null; }
+};
+const writeSlotCache = (key, urls, sig) => {
+  try {
+    const all = JSON.parse(localStorage.getItem(SLOT_CACHE_KEY) || '{}');
+    all[key] = { urls, sig, t: Date.now() };
+    // Keep the cache small: drop entries that are too old.
+    Object.keys(all).forEach((k) => { if (Date.now() - all[k].t > SLOT_CACHE_TTL) delete all[k]; });
+    localStorage.setItem(SLOT_CACHE_KEY, JSON.stringify(all));
+  } catch { /* storage full or blocked */ }
+};
+
 export const usePresenterSlotsState = (baseRawUrl, { refreshMs = 60000, width = 768, padHorizontal = false } = {}) => {
   const [slots, setSlots] = useState([]);
   const [ready, setReady] = useState(false);
@@ -104,6 +127,15 @@ export const usePresenterSlotsState = (baseRawUrl, { refreshMs = 60000, width = 
       return undefined;
     }
     const mySeq = ++seqRef.current;
+    const cacheKey = `${baseRawUrl}|${width}|${padHorizontal ? 1 : 0}`;
+
+    // Show the last known presenters immediately (see SLOT_CACHE_KEY).
+    const cached = readSlotCache(cacheKey);
+    if (cached) {
+      shownRef.current = { base: baseRawUrl, sig: cached.sig };
+      setSlots(cached.urls);
+      setReady(true);
+    }
 
     const run = async () => {
       // Cache-bust token: changes every refresh so weserv doesn't keep
@@ -120,9 +152,16 @@ export const usePresenterSlotsState = (baseRawUrl, { refreshMs = 60000, width = 
       // Same photos as on screen: keep the current <img> elements, so the
       // periodic refresh never makes the presenters blink.
       const sig = results.map((r) => r.sig).join('|');
-      if (shownRef.current.base === baseRawUrl && shownRef.current.sig === sig) return;
+      if (shownRef.current.base === baseRawUrl && shownRef.current.sig === sig) {
+        // Unchanged: keep what is on screen, just refresh the cache's age.
+        const c = readSlotCache(cacheKey);
+        if (c) writeSlotCache(cacheKey, c.urls, sig);
+        return;
+      }
       shownRef.current = { base: baseRawUrl, sig };
-      setSlots(urls.filter((_, i) => results[i].ok));
+      const shown = urls.filter((_, i) => results[i].ok);
+      writeSlotCache(cacheKey, shown, sig);
+      setSlots(shown);
     };
     run();
     const id = setInterval(run, refreshMs);
