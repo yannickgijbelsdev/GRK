@@ -1,3 +1,4 @@
+import { HOUR_EVENT, startHourTicks } from '../lib/hourTick';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sentenceCase } from '../lib/text';
 import { cachedCover, coverKey, fetchCover, subscribeCovers } from '../lib/covers';
@@ -408,12 +409,17 @@ export const useNowOnAir = (intervalMs = 10000) => {
 
     tick();
     const id = setInterval(tick, intervalMs);
+    // Full hour: refresh right away (new programme).
+    startHourTicks();
+    const onHour = () => tick();
+    window.addEventListener(HOUR_EVENT, onHour);
     const onVis = () => { if (document.visibilityState === 'visible') tick(); };
     document.addEventListener('visibilitychange', onVis);
     return () => {
       cancelled = true;
       clearInterval(id);
       document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener(HOUR_EVENT, onHour);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [intervalMs]);

@@ -1,3 +1,4 @@
+import { HOUR_EVENT, startHourTicks } from '../lib/hourTick';
 import { useEffect, useState } from 'react';
 import { sentenceCase } from '../lib/text';
 
@@ -69,8 +70,12 @@ const useScheduleRefresh = (refresh, deps) => {
     const id = setInterval(refresh, SCHEDULE_REFRESH_MS);
     const onVis = () => { if (document.visibilityState === 'visible') refresh(); };
     document.addEventListener('visibilitychange', onVis);
+    // Full hour: refresh right away (new programme, new "Hierna").
+    startHourTicks();
+    window.addEventListener(HOUR_EVENT, refresh);
     return () => {
       clearInterval(id);
+      window.removeEventListener(HOUR_EVENT, refresh);
       document.removeEventListener('visibilitychange', onVis);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

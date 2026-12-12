@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { HOUR_EVENT, currentHourStart, startHourTicks } from '../lib/hourTick';
 
 // Build the weserv-proxied URL for a slot with an optional cache-bust
 // token and an explicit `width`. We send **one** request per slot — the
@@ -100,7 +101,9 @@ const readSlotCache = (key) => {
   try {
     const all = JSON.parse(localStorage.getItem(SLOT_CACHE_KEY) || '{}');
     const e = all[key];
-    return e && Date.now() - e.t < SLOT_CACHE_TTL ? e : null;
+    // Presenters change on the hour: a cache from before the current hour
+    // is not trusted.
+    return e && Date.now() - e.t < SLOT_CACHE_TTL && e.t >= currentHourStart() ? e : null;
   } catch { return null; }
 };
 const writeSlotCache = (key, urls, sig) => {
@@ -137,13 +140,15 @@ export const usePresenterSlotsState = (baseRawUrl, { refreshMs = 60000, width = 
       setReady(true);
     }
 
-    const run = async () => {
+    const run = async (fresh = false) => {
       // Cache-bust token: changes every refresh so weserv doesn't keep
       // serving an old 1366×808 placeholder once the upstream flipped to
       // a real cutout. The resulting URL is used *both* for probing and
       // for display, so once the probe is cached in the browser the
       // visible <img> renders instantly without a second request.
-      const bust = Math.floor(Date.now() / refreshMs);
+      // On the hour use a unique token, so each of the hourly checks really
+      // gets the newest photo instead of the one fetched seconds earlier.
+      const bust = fresh === true ? Date.now() : Math.floor(Date.now() / refreshMs);
       const urls = [1, 2, 3].map((n) => toProxied(`${baseRawUrl}${n}.png`, bust, width, padHorizontal));
       urls.forEach((u) => probeCache.delete(u)); // force fresh probe
       const results = await Promise.all(urls.map(probeImage));
@@ -165,7 +170,14 @@ export const usePresenterSlotsState = (baseRawUrl, { refreshMs = 60000, width = 
     };
     run();
     const id = setInterval(run, refreshMs);
-    return () => clearInterval(id);
+    // Full hour: check the presenters right away (new programme).
+    startHourTicks();
+    const onHour = () => run(true);
+    window.addEventListener(HOUR_EVENT, onHour);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener(HOUR_EVENT, onHour);
+    };
   }, [baseRawUrl, refreshMs, width, padHorizontal]);
 
   return { slots, ready };

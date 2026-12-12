@@ -1,3 +1,4 @@
+import { HOUR_EVENT, startHourTicks } from '../lib/hourTick';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sentenceCase } from '../lib/text';
 import { cachedCover, coverKey, fetchCover, subscribeCovers } from '../lib/covers';
@@ -93,10 +94,14 @@ export const useRecentPlays = () => {
     });
     const id = setInterval(load, REFRESH_MS);
     const onVis = () => { if (document.visibilityState === 'visible') load(); };
+    // Full hour: refresh right away (new programme).
+    startHourTicks();
+    window.addEventListener(HOUR_EVENT, load);
     document.addEventListener('visibilitychange', onVis);
     return () => {
       cancelled = true;
       unsubscribe();
+      window.removeEventListener(HOUR_EVENT, load);
       clearInterval(id);
       document.removeEventListener('visibilitychange', onVis);
     };
