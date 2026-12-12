@@ -101,7 +101,7 @@ const ListenPage = () => {
 
   return (
     <>
-      <SEO title="Luister live" description="Luister live naar GRK, the feelgood station." url="https://grk.fm/luister" />
+      <SEO title="Luister live" description="Luister live naar GRK, the feelgood station." url="https://grk.fm/luister-live" />
       <section
         className="bg-white text-[#062a4a] min-h-screen flex flex-col"
         /* --cv: size of the big cover. It shrinks with the window height so

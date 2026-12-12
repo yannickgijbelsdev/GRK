@@ -58,6 +58,7 @@ function App() {
                 <Route path="/tickets/*" element={<Navigate to="/events-tickets" replace />} />
                 <Route path="/programmering" element={<ProgrammingListPage />} />
                 <Route path="/gedraaid" element={<Navigate to="/programmering" replace />} />
+                <Route path="/luister-live" element={<ListenPage />} />
                 <Route path="/luister" element={<ListenPage />} />
                 <Route path="/selected" element={<SelectedPage />} />
                 <Route path="/cookies" element={<CookiesPage />} />

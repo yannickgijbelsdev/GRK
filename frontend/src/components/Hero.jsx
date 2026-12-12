@@ -55,7 +55,7 @@ const Hero = () => {
     <button
       type="button"
       onClick={() => {
-        if (!openPlayerPopup()) navigate('/luister', { state: { autoplay: true } });
+        if (!openPlayerPopup()) navigate('/luister-live', { state: { autoplay: true } });
       }}
       data-testid="hero-play-btn"
       className="flex-shrink-0 inline-flex items-center gap-2 sm:gap-3 rounded-full bg-white text-[#062a4a] pl-1.5 sm:pl-2 pr-4 sm:pr-6 py-1.5 sm:py-2 shadow-xl hover:scale-[1.03] transition-transform"
