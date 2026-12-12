@@ -132,7 +132,7 @@ const ListenPage = () => {
         </div>
 
         {/* Previous · now · next */}
-        <div className="flex-1 w-full max-w-6xl mx-auto px-6 py-[3vh] grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center content-center gap-10 md:gap-16">
+        <div className="flex-1 w-full min-w-0 max-w-6xl mx-auto px-6 py-[3vh] grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center content-center gap-10 md:gap-16">
           {/* Previous song */}
           <div className="hidden md:flex flex-col items-center justify-self-end w-48">
             {previous && (
@@ -252,7 +252,7 @@ const ListenPage = () => {
 
         {/* Previous tracks — timeline like the programme schedule */}
         {showHistory && (
-          <div ref={historyRef} className="max-w-2xl mx-auto px-6 pt-4 pb-16 scroll-mt-4" data-testid="listen-last-played">
+          <div ref={historyRef} className="w-full min-w-0 max-w-2xl mx-auto px-6 pt-4 pb-16 scroll-mt-4" data-testid="listen-last-played">
             {history.length === 0 && (
               <p className="text-center text-[#4a6480]">De vorige nummers worden opgehaald…</p>
             )}
