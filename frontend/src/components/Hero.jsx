@@ -44,12 +44,12 @@ const Hero = () => {
       onClick={toggle}
       aria-label="Pauzeren"
       data-testid="hero-play-btn"
-      className="inline-flex items-center gap-3 rounded-full bg-white text-[#062a4a] pl-2 pr-6 py-2 shadow-xl hover:scale-[1.03] transition-transform"
+      className="flex-shrink-0 inline-flex items-center gap-2 sm:gap-3 rounded-full bg-white text-[#062a4a] pl-1.5 sm:pl-2 pr-4 sm:pr-6 py-1.5 sm:py-2 shadow-xl hover:scale-[1.03] transition-transform"
     >
-      <span className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#2a5d99] text-white flex items-center justify-center">
+      <span className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-[#2a5d99] text-white flex items-center justify-center">
         <Pause size={22} fill="white" />
       </span>
-      <span className="font-bold text-base md:text-lg">Pauzeer</span>
+      <span className="font-bold text-sm sm:text-base md:text-lg">Pauzeer</span>
     </button>
   ) : (
     <button
@@ -58,12 +58,12 @@ const Hero = () => {
         if (!openPlayerPopup()) navigate('/luister', { state: { autoplay: true } });
       }}
       data-testid="hero-play-btn"
-      className="inline-flex items-center gap-3 rounded-full bg-white text-[#062a4a] pl-2 pr-6 py-2 shadow-xl hover:scale-[1.03] transition-transform"
+      className="flex-shrink-0 inline-flex items-center gap-2 sm:gap-3 rounded-full bg-white text-[#062a4a] pl-1.5 sm:pl-2 pr-4 sm:pr-6 py-1.5 sm:py-2 shadow-xl hover:scale-[1.03] transition-transform"
     >
-      <span className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#2a5d99] text-white flex items-center justify-center">
+      <span className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-[#2a5d99] text-white flex items-center justify-center">
         <Play size={22} fill="white" className="ml-1" />
       </span>
-      <span className="font-bold text-base md:text-lg">Luister live</span>
+      <span className="font-bold text-sm sm:text-base md:text-lg whitespace-nowrap">Luister live</span>
     </button>
   );
 
@@ -71,15 +71,15 @@ const Hero = () => {
   // two read as one group instead of a loose block of text.
   const nowPlaying = trackTitle ? (
     <div
-      className="flex items-center gap-3 min-w-0 rounded-full bg-white/10 ring-1 ring-white/15 pl-2 pr-5 py-2"
+      className="flex items-center gap-2 sm:gap-3 min-w-0 rounded-full bg-white/10 ring-1 ring-white/15 pl-1.5 sm:pl-2 pr-4 sm:pr-5 py-1.5 sm:py-2"
       data-testid="hero-now-playing"
     >
-      <div className="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-full overflow-hidden ring-1 ring-white/20" aria-hidden="true">
+      <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full overflow-hidden ring-1 ring-white/20" aria-hidden="true">
         <CoverImage src={track.cover} alt={trackTitle} />
       </div>
       <div className="min-w-0">
         <div className="text-xs text-white/65 leading-none">Nu speelt</div>
-        <div className="text-white text-sm md:text-base font-bold leading-tight truncate max-w-[220px] mt-1">{trackTitle}</div>
+        <div className="text-white text-sm md:text-base font-bold leading-tight truncate max-w-[220px] mt-0.5">{trackTitle}</div>
         <div className="text-white/75 text-xs md:text-sm leading-tight truncate max-w-[220px]">{trackArtist}</div>
       </div>
     </div>
@@ -169,7 +169,7 @@ const Hero = () => {
             {hostName && (
               <p className="text-white/85 text-lg md:text-2xl mt-3 md:mt-5 font-medium">met {hostName}</p>
             )}
-            <div className="mt-6 md:mt-10 flex flex-wrap items-center gap-3">
+            <div className="mt-6 md:mt-10 flex flex-nowrap items-center gap-2 sm:gap-3 min-w-0">
               {playButton}
               {nowPlaying}
             </div>
