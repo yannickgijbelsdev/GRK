@@ -901,8 +901,9 @@ html { scroll-behavior: smooth; }
 @media (min-width: 1280px) {
   .hero-vinyl { right: calc((100vw - 1280px) / 2 + 4rem); }
 }
-/* Hero trio: slightly smaller than full stage height. */
-.hero-stage .presenter-stack--inside[data-count="3"] { --ph: min(90cqh, 72cqw); }
+/* Hero trio: as tall as a duo, with the shoulders a bit closer together
+   so the group still fits the stage width. */
+.hero-stage .presenter-stack--inside[data-count="3"] { --ph: min(100cqh, 92cqw); --ov: 0.37; }
 @media (max-width: 1023px) {
   .hero-stage { height: 50%; }
 }
