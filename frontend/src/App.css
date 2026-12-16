@@ -924,3 +924,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 1023px) {
   .hero-section { height: min(96vh, calc(70vw + 420px)); min-height: 640px; }
 }
+
+/* Player "Kijk live": as wide as possible, but small enough in height that
+   the player still fits the window without scrolling. */
+.listen-video { max-width: min(56rem, max(18rem, calc((100vh - 420px) * 16 / 9))); }

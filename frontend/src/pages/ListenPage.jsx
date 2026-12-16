@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { openInMainWindow } from '../lib/playerPopup';
-import { Play, Pause, Volume1, Volume2, VolumeX, ListMusic, Video, ArrowRight } from 'lucide-react';
+import { Play, Pause, Volume1, Volume2, VolumeX, ListMusic, Video, VideoOff, ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO';
+import ShowVideo from '../components/ShowVideo';
 import CoverImage from '../components/CoverImage';
 import PresenterStack, { usePresenterSlots } from '../components/PresenterStack';
 import { usePlayer } from '../context/PlayerContext';
@@ -47,7 +48,7 @@ const SideLabel = ({ children }) => (
  * the right. "Vorige tracks" unfolds the last played songs.
  */
 const ListenPage = () => {
-  const { playing, toggle, play, autoplay, muted, toggleMute, volume, setVolume } = usePlayer();
+  const { playing, toggle, play, pause, autoplay, muted, toggleMute, volume, setVolume } = usePlayer();
   const { show, presenter, track, history: seenHere } = useNowOnAir();
   const { tracks } = useRecentPlays();
   const showVideo = useShowVideo();
@@ -58,6 +59,17 @@ const ListenPage = () => {
     nextShow?.id ? `https://clr.koodh.com/api/rds/show/${nextShow.id}/presenter-image/` : null,
   );
   const [showHistory, setShowHistory] = useState(false);
+  // "Kijk live": the livestream plays here, with sound. The radio stream is
+  // paused meanwhile so the two don't play over each other.
+  const [watching, setWatching] = useState(false);
+  const isWatching = watching && !!showVideo;
+  const startWatching = () => {
+    if (playing) pause();
+    setShowHistory(false);
+    setWatching(true);
+  };
+  // Starting the radio again stops the video.
+  useEffect(() => { if (playing) setWatching(false); }, [playing]);
   const historyRef = useRef(null);
   // Opening "Vorige tracks" scrolls the list into view (on a phone it sits
   // below the fold, so it looked like the button did nothing).
@@ -133,9 +145,9 @@ const ListenPage = () => {
         </div>
 
         {/* Previous · now · next */}
-        <div className="flex-1 w-full min-w-0 max-w-6xl mx-auto px-6 py-[3vh] grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center content-center gap-10 md:gap-16">
+        <div className={`flex-1 w-full min-w-0 max-w-6xl mx-auto px-6 py-[3vh] grid grid-cols-1 ${isWatching ? '' : 'md:grid-cols-[1fr_auto_1fr]'} items-center content-center gap-10 md:gap-16`}>
           {/* Previous song */}
-          <div className="hidden md:flex flex-col items-center justify-self-end w-48">
+          <div className={`${isWatching ? 'hidden' : 'hidden md:flex'} flex-col items-center justify-self-end w-48`}>
             {previous && (
               <>
                 <SideLabel>Vorige</SideLabel>
@@ -155,11 +167,28 @@ const ListenPage = () => {
           </div>
 
           {/* Now playing */}
-          <div className="flex flex-col items-center">
-            <SideLabel>Nu speelt</SideLabel>
-            <div className="rounded-2xl overflow-hidden shadow-2xl" style={{ width: 'var(--cv)', height: 'var(--cv)' }}>
-              <CoverImage src={track.cover} alt={trackTitle} />
-            </div>
+          <div className="flex flex-col items-center min-w-0">
+            {isWatching ? (
+              <>
+                <SideLabel>Kijk live</SideLabel>
+                {/* Width follows the window height too, so the player still
+                    fits without a scrollbar. */}
+                <ShowVideo
+                  embedUrl={showVideo.embedUrl}
+                  title={showVideo.title || showName}
+                  withSound
+                  className="listen-video w-full mx-auto"
+                  key={showVideo.embedUrl}
+                />
+              </>
+            ) : (
+              <>
+                <SideLabel>Nu speelt</SideLabel>
+                <div className="rounded-2xl overflow-hidden shadow-2xl" style={{ width: 'var(--cv)', height: 'var(--cv)' }}>
+                  <CoverImage src={track.cover} alt={trackTitle} />
+                </div>
+              </>
+            )}
             <div className="mt-[min(1.5rem,2.5vh)] text-center max-w-[22rem]">
               <h1 className="text-2xl md:text-3xl font-black leading-tight line-clamp-2" data-testid="listen-track-title">{trackTitle}</h1>
               <p className="mt-1 text-base md:text-lg text-[#4a6480]">{trackArtist}</p>
@@ -210,11 +239,13 @@ const ListenPage = () => {
               {showVideo ? (
                 <button
                   type="button"
-                  onClick={() => openInMainWindow('/', navigate)}
+                  onClick={() => (isWatching ? setWatching(false) : startWatching())}
+                  aria-pressed={isWatching}
                   className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
+                  data-testid="listen-watch-toggle"
                 >
-                  <Video size={20} />
-                  Kijk live
+                  {isWatching ? <VideoOff size={20} /> : <Video size={20} />}
+                  {isWatching ? 'Stop video' : 'Kijk live'}
                 </button>
               ) : (
                 <button
@@ -230,7 +261,7 @@ const ListenPage = () => {
           </div>
 
           {/* Next show */}
-          <div className="hidden md:flex flex-col items-center justify-self-start w-48">
+          <div className={`${isWatching ? 'hidden' : 'hidden md:flex'} flex-col items-center justify-self-start w-48`}>
             {nextShow && (
               <>
                 <SideLabel>Hierna</SideLabel>

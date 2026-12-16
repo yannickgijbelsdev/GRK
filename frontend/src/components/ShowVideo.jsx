@@ -9,17 +9,24 @@ const withMutedParams = (url) => {
   return `${url}${sep}muted=1&mute=1&autoplay=1`;
 };
 
+// With sound (the player's "Kijk live"): autoplay, explicitly not muted.
+const withSoundParams = (url) => {
+  if (!url) return url;
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}muted=0&mute=0&autoplay=1`;
+};
+
 /**
  * ShowVideo — gestileerde iframe-wrapper voor de Vimeo/iframe livestream van
  * de huidige show. Verschijnt centraal in de hero op de plek waar normaal de
  * presenter foto / vinyl staat.
  */
-const ShowVideo = ({ embedUrl, title = '' }) => {
-  const src = withMutedParams(embedUrl);
+const ShowVideo = ({ embedUrl, title = '', withSound = false, className = 'hero-show-video relative mx-auto pointer-events-auto z-[7]' }) => {
+  const src = withSound ? withSoundParams(embedUrl) : withMutedParams(embedUrl);
   if (!src) return null;
   return (
     // In the normal page flow, centred; the hero adds the room for the header.
-    <div className="hero-show-video relative mx-auto pointer-events-auto z-[7]">
+    <div className={className}>
       <div className="show-video-frame">
         <iframe
           src={src}
