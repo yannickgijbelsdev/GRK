@@ -752,23 +752,10 @@ html { scroll-behavior: smooth; }
 }
 /* Hero with a livestream: show info left, video in the presenter spot on
    desktop; stacked (info, then video) on phones and tablets. */
-.hero-section.hero-section--video { height: auto; min-height: 0; padding-bottom: 2.5rem; }
-.hero-video-slot { position: relative; z-index: 20; margin-top: 2rem; padding: 0 1.5rem; }
-.hero-video-slot .hero-show-video { width: 100%; max-width: 720px; }
+.hero-section.hero-section--video { height: auto; min-height: 0; }
+.hero-section--video .hero-show-video { width: 100%; max-width: 720px; }
 @media (min-width: 1024px) {
-  .hero-section.hero-section--video { height: min(80vh, 760px); min-height: 600px; padding-bottom: 0; }
-  .hero-video-slot {
-    position: absolute;
-    margin: 0;
-    padding: 0;
-    top: 5.5rem;
-    bottom: 0;
-    right: max(2.5rem, calc((100vw - 1280px) / 2 + 2.5rem));
-    width: min(52%, 740px);
-    display: flex;
-    align-items: center;
-  }
-  .hero-video-slot .hero-show-video { max-width: none; }
+  .hero-section--video .hero-show-video { max-width: none; }
 }
 
 /* ------------------------------------------------------------------------- */
