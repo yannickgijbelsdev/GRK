@@ -87,14 +87,13 @@ const Hero = () => {
 
   return (
     <section
-      className={`relative overflow-hidden ${hasVideo ? '' : 'hero-section'}`}
+      className={`relative overflow-hidden ${hasVideo ? 'hero-section hero-section--video' : 'hero-section'}`}
       style={{
         background: '#0a3a6b',
-        ...(hasVideo ? { height: 'auto', minHeight: 'calc(min(92vw, 1280px) * 9 / 16 + 320px)' } : {}),
       }}
     >
       {/* Background: pulsing rings with tiny snow behind everything */}
-      {!hasVideo && (
+      {(
         <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
           <svg
             className="absolute inset-0 w-full h-full"
@@ -120,17 +119,6 @@ const Hero = () => {
         </div>
       )}
 
-      {/* Livestream video replaces the presenter / vinyl completely. */}
-      {hasVideo && (
-        <>
-          <ShowVideo embedUrl={showVideo.embedUrl} title={showVideo.title || showName} />
-          <div className="relative z-30 flex flex-wrap items-center justify-center gap-6 px-6 pb-10 pt-6">
-            {playButton}
-            {nowPlaying}
-          </div>
-        </>
-      )}
-
       {/* Presenter(s): stand on the bottom edge, right half on desktop. */}
       {hasPresenterImg && (
         <div className="hero-stage z-[6]" aria-hidden="true">
@@ -153,27 +141,33 @@ const Hero = () => {
         </div>
       )}
 
-      {/* Show info */}
-      {!hasVideo && (
-        <div className="relative z-20 h-full max-w-7xl mx-auto px-6 lg:px-10 pt-28 lg:pt-0 flex lg:items-center pointer-events-none">
-          <div className="w-full lg:w-[52%] lg:pt-16 pointer-events-auto">
-            <div className="flex flex-wrap items-center gap-3 mb-4 md:mb-6">
-              {slot && <span className="text-white/75 text-base md:text-lg font-semibold tabular-nums">{slot}</span>}
-            </div>
-            <h1
-              className="text-white font-black tracking-tight leading-[0.9] break-words"
-              style={{ fontSize: 'clamp(2.75rem, 7.2vw, 7rem)' }}
-            >
-              {showName}
-            </h1>
-            {hostName && (
-              <p className="text-white/85 text-lg md:text-2xl mt-3 md:mt-5 font-medium">met {hostName}</p>
-            )}
-            <div className="mt-6 md:mt-10 flex flex-nowrap items-center gap-2 sm:gap-3 min-w-0">
-              {playButton}
-              {nowPlaying}
-            </div>
+      {/* Show info (also with a livestream, then a bit smaller) */}
+      <div className="relative z-20 h-full max-w-7xl mx-auto px-6 lg:px-10 pt-28 lg:pt-0 flex lg:items-center pointer-events-none">
+        <div className={`w-full ${hasVideo ? 'lg:w-[42%]' : 'lg:w-[52%]'} lg:pt-16 pointer-events-auto`}>
+          <div className="flex flex-wrap items-center gap-3 mb-4 md:mb-6">
+            {slot && <span className="text-white/75 text-base md:text-lg font-semibold tabular-nums">{slot}</span>}
           </div>
+          <h1
+            className="text-white font-black tracking-tight leading-[0.9] break-words"
+            style={{ fontSize: hasVideo ? 'clamp(2.25rem, 4.6vw, 4.75rem)' : 'clamp(2.75rem, 7.2vw, 7rem)' }}
+          >
+            {showName}
+          </h1>
+          {hostName && (
+            <p className={`text-white/85 ${hasVideo ? 'text-base md:text-xl' : 'text-lg md:text-2xl'} mt-3 md:mt-5 font-medium`}>met {hostName}</p>
+          )}
+          <div className="mt-6 md:mt-10 flex flex-nowrap items-center gap-2 sm:gap-3 min-w-0">
+            {playButton}
+            {nowPlaying}
+          </div>
+        </div>
+      </div>
+
+      {/* Livestream: on desktop where the presenters normally stand, on
+          phones and tablets below the show info. */}
+      {hasVideo && (
+        <div className="hero-video-slot">
+          <ShowVideo embedUrl={showVideo.embedUrl} title={showVideo.title || showName} />
         </div>
       )}
     </section>

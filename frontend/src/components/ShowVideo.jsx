@@ -18,17 +18,8 @@ const ShowVideo = ({ embedUrl, title = '' }) => {
   const src = withMutedParams(embedUrl);
   if (!src) return null;
   return (
-    <div
-      className="hero-show-video pointer-events-auto z-[7]"
-      style={{
-        position: 'absolute',
-        left: '50%',
-        // Anchor the video a fixed distance below the top of the hero so it
-        // always sits below the fixed header (which is ~136px tall).
-        top: '160px',
-        transform: 'translateX(-50%)',
-      }}
-    >
+    // In the normal page flow, centred; the hero adds the room for the header.
+    <div className="hero-show-video relative mx-auto pointer-events-auto z-[7]">
       <div className="show-video-frame">
         <iframe
           src={src}
