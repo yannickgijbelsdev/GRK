@@ -877,7 +877,9 @@ html { scroll-behavior: smooth; }
   right: 0;
   bottom: 0;
   height: 46%;
-  overflow: hidden;
+  /* Clip only top and bottom: a wide shoulder at the side may stick out of
+     the stage (the hero section itself still clips at the window edge). */
+  clip-path: inset(0 -100vw 0 -100vw);
   pointer-events: none;
 }
 .hero-vinyl {
