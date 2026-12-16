@@ -145,7 +145,7 @@ const Hero = () => {
           text can never run behind the video: side by side on desktop,
           stacked (info, then video) on phones and tablets. */}
       {hasVideo ? (
-        <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-10 pt-28 lg:pt-36 pb-10 lg:pb-20 grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center">
+        <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-10 pt-28 lg:pt-24 pb-10 lg:pb-12 lg:h-full grid gap-8 lg:gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center content-center">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3 mb-4 md:mb-6">
               {slot && <span className="text-white/75 text-base md:text-lg font-semibold tabular-nums">{slot}</span>}

@@ -756,6 +756,8 @@ html { scroll-behavior: smooth; }
 .hero-section--video .hero-show-video { width: 100%; max-width: 720px; }
 @media (min-width: 1024px) {
   .hero-section--video .hero-show-video { max-width: none; }
+  /* Desktop: same height as the header without a video. */
+  .hero-section.hero-section--video { height: min(92vh, 880px); min-height: 640px; }
 }
 
 /* ------------------------------------------------------------------------- */
