@@ -27,10 +27,13 @@ const CATEGORIES = [
   { kind: 'the-final-countdown', path: 'the-final-countdown' },
 ];
 
+// Every request gets a hard time limit: if the build server can't reach
+// clr.koodh.com, the build must go on without snapshots instead of hanging.
+const TIMEOUT_MS = 8000;
 const get = (url) =>
   new Promise((resolve, reject) => {
-    https
-      .get(url, (res) => {
+    const req = https
+      .get(url, { timeout: TIMEOUT_MS }, (res) => {
         if (res.statusCode >= 400) return reject(new Error(`${res.statusCode} ${url}`));
         const chunks = [];
         res.on('data', (c) => chunks.push(c));
@@ -40,6 +43,7 @@ const get = (url) =>
         });
       })
       .on('error', reject);
+    req.on('timeout', () => req.destroy(new Error(`timeout ${url}`)));
   });
 
 const slugify = (text) =>
