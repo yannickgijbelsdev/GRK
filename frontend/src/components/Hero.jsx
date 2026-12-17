@@ -136,7 +136,7 @@ const Hero = () => {
           <VinylRecord
             cover={track.cover}
             alt={trackTitle}
-            style={{ width: 'min(52vh, 480px, 70vw)', height: 'min(52vh, 480px, 70vw)' }}
+            style={{ width: 'min(52vh, 480px, 64vw)', height: 'min(52vh, 480px, 64vw)' }}
           />
         </div>
       )}

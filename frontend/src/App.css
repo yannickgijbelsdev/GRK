@@ -885,8 +885,9 @@ html { scroll-behavior: smooth; }
 .hero-vinyl {
   position: absolute;
   left: 50%;
-  bottom: 0;
-  transform: translate(-50%, 38%);
+  /* Phones and tablets: the whole record visible under the buttons. */
+  bottom: 1.75rem;
+  transform: translateX(-50%);
   pointer-events: none;
 }
 @media (min-width: 1024px) {
