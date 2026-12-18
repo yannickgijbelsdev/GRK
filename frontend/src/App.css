@@ -938,3 +938,28 @@ html { scroll-behavior: smooth; }
 /* Player "Kijk live": as wide as possible, but small enough in height that
    the player still fits the window without scrolling. */
 .listen-video { max-width: min(56rem, max(18rem, calc((100vh - 420px) * 16 / 9))); }
+
+/* Desktop header: presenters 20% bigger. The head stays where it was; the
+   extra height runs off the bottom of the header and the extra width may
+   run behind the show text on the left (the text sits on a higher layer). */
+@media (min-width: 1024px) {
+  .hero-stage .presenter-stack--inside { --hero-zoom: 1.2; }
+  .hero-stage .presenter-stack--inside[data-count="1"] { --ph: calc(min(100cqh, 140cqw) * var(--hero-zoom)); }
+  .hero-stage .presenter-stack--inside[data-count="2"] { --ph: calc(min(100cqh, 92cqw) * var(--hero-zoom)); }
+  .hero-stage .presenter-stack--inside[data-count="3"] { --ph: calc(min(100cqh, 92cqw) * var(--hero-zoom)); }
+  /* Push the image down by the extra height so the top (head) stays put:
+     before, the image top sat 12% of the stage height below the stage top. */
+  .hero-stage .presenter-stack--inside .presenter-stack-img,
+  .hero-stage .presenter-stack--inside[data-count="2"] .presenter-stack-img,
+  .hero-stage .presenter-stack--inside[data-count="3"] .presenter-stack-img {
+    transform: translateY(calc((0.12 + var(--hero-zoom) - 1) / var(--hero-zoom) * 100%));
+  }
+  /* A solo photo wider than the stage is moved left by the part that would
+     stick out on the right, so it never runs off the window edge; it runs
+     behind the text instead. (Slot photos are square: width = --ph.) */
+  .hero-stage .presenter-stack--inside[data-count="1"] .presenter-stack-img {
+    transform:
+      translateX(min(0px, (100cqw - var(--ph)) / 2))
+      translateY(calc((0.12 + var(--hero-zoom) - 1) / var(--hero-zoom) * 100%));
+  }
+}
