@@ -186,6 +186,40 @@ export const usePresenterSlotsState = (baseRawUrl, { refreshMs = 60000, width = 
 export const usePresenterSlots = (baseRawUrl, opts) => usePresenterSlotsState(baseRawUrl, opts).slots;
 
 /**
+ * Where the person is inside the cutout: the share of the image height that
+ * is empty above the head (`top`) and below the person (`bottom`). The
+ * header uses it to put every head at the same height, whatever empty space
+ * the photo has. Falls back to 0 when the pixels can't be read.
+ */
+const measureSubject = (img) => {
+  try {
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h) return { top: 0, bottom: 0 };
+    const ch = 128;
+    const cw = Math.max(1, Math.round((w / h) * ch));
+    const canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, cw, ch);
+    const { data } = ctx.getImageData(0, 0, cw, ch);
+    const rowHasSubject = (y) => {
+      for (let x = 0; x < cw; x++) if (data[(y * cw + x) * 4 + 3] > ALPHA_OPAQUE_THRESHOLD) return true;
+      return false;
+    };
+    let first = 0;
+    while (first < ch && !rowHasSubject(first)) first++;
+    if (first >= ch) return { top: 0, bottom: 0 };
+    let last = ch - 1;
+    while (last > first && !rowHasSubject(last)) last--;
+    return { top: first / ch, bottom: (ch - 1 - last) / ch };
+  } catch {
+    return { top: 0, bottom: 0 };
+  }
+};
+
+/**
  * Renders up to 3 presenter PNGs side-by-side, scaled down and horizontally
  * overlapped so a 3-presenter team sits snugly inside the hero / card. When
  * only one slot is populated the layout naturally renders a single, full-size
@@ -215,7 +249,13 @@ const PresenterStack = ({ slots, className = '', imgClassName = '', 'data-testid
           className={`presenter-stack-img ${imgClassName}`}
           /* Fade in once decoded instead of popping in half-drawn. */
           style={{ opacity: 0, transition: 'opacity 350ms ease' }}
-          onLoad={(e) => { e.currentTarget.style.opacity = '1'; }}
+          onLoad={(e) => {
+            const el = e.currentTarget;
+            const { top, bottom } = measureSubject(el);
+            el.style.setProperty('--tp', top);
+            el.style.setProperty('--bp', bottom);
+            el.style.opacity = '1';
+          }}
         />
       ))}
     </div>

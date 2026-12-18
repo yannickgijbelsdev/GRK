@@ -949,10 +949,24 @@ html { scroll-behavior: smooth; }
   .hero-stage .presenter-stack--inside[data-count="3"] { --ph: calc(min(100cqh, 92cqw) * var(--hero-zoom)); }
   /* Push the image down by the extra height so the top (head) stays put:
      before, the image top sat 12% of the stage height below the stage top. */
+  /* Every head at the same height: the top of the head lands --head-gap
+     (share of the stage height) below the top of the stage, whatever empty
+     space the photo has above it (--tp, measured in PresenterStack). The
+     rest of the person runs off the bottom of the header. Never pushed up
+     so far that the person stops short of the bottom edge (--bp = empty
+     space under the person). */
+  .hero-stage .presenter-stack--inside { --head-gap: 0.06; }
+  /* Worked out on the image itself, where --tp / --bp are set. */
+  .hero-stage .presenter-stack--inside .presenter-stack-img {
+    --hero-shift: max(
+      var(--bp, 0) * 100%,
+      ((var(--head-gap) + var(--hero-zoom) - 1) / var(--hero-zoom) - var(--tp, 0.1)) * 100%
+    );
+  }
   .hero-stage .presenter-stack--inside .presenter-stack-img,
   .hero-stage .presenter-stack--inside[data-count="2"] .presenter-stack-img,
   .hero-stage .presenter-stack--inside[data-count="3"] .presenter-stack-img {
-    transform: translateY(calc((0.12 + var(--hero-zoom) - 1) / var(--hero-zoom) * 100%));
+    transform: translateY(var(--hero-shift));
   }
   /* A solo photo wider than the stage is moved left by the part that would
      stick out on the right, so it never runs off the window edge; it runs
@@ -960,6 +974,6 @@ html { scroll-behavior: smooth; }
   .hero-stage .presenter-stack--inside[data-count="1"] .presenter-stack-img {
     transform:
       translateX(min(0px, (100cqw - var(--ph)) / 2))
-      translateY(calc((0.12 + var(--hero-zoom) - 1) / var(--hero-zoom) * 100%));
+      translateY(var(--hero-shift));
   }
 }
