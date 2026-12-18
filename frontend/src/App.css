@@ -850,6 +850,15 @@ html { scroll-behavior: smooth; }
   transform: translateY(12%);
   transform-origin: bottom center;
 }
+/* Some cutouts are cropped in the source photo itself: an arm or sleeve
+   runs straight into the left or right edge of the PNG, which shows as a
+   hard vertical cut. Fade the outer edges so such a sleeve dissolves into
+   the background. Cutouts that stay clear of the edges are transparent
+   there, so this changes nothing for them. */
+.presenter-stack--inside .presenter-stack-img {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+}
 /* Duo/trio overlap at the shoulders. The cutouts are square with the
    subject in the middle ~40% of the width; placing each next presenter
    ~0.34 × image width further makes the shoulders overlap. */
