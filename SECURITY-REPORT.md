@@ -1,0 +1,86 @@
+# Securityrapport – pentest 19-12-2026 03:38 (Europe/Brussels)
+**Type run:** volledig (nachtelijke run)
+**Repository:** `yannickgijbelsdev/GRK` (publiek) – gescand op commit `8bfeecadf1b37da241480260a1ea7a1b9532c893`
+**Branch met fixes:** `security/pentest-2026-12-19-0338`
+
+## Samenvatting
+| Ernst | Aantal | Opgelost in deze branch |
+|---|---|---|
+| Kritiek | 1 | 0 (rotatie nodig, ligt bij jou) |
+| Hoog | 0 | 0 |
+| Middel | 0 | 0 |
+| Laag | 4 | 1 |
+| Info | 3 | 0 |
+
+De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de open endpoints, de CORS-wildcard, de regex-injectie in de meta-tags en de XSS-risico's al aangepakt. Ik heb dat opnieuw nagelezen en bevestigd (zie "Gecontroleerd en in orde" onderaan). Het grote probleem is één API-key die nog altijd in de publieke Git-geschiedenis staat.
+
+## Bevindingen
+
+### 1. [Kritiek] Clara/VDC API-key staat in de publieke Git-geschiedenis – ACTIE NODIG (rotatie)
+- **Bestand:** `scripts/vdc_tunnel.sh` regel 5 (toegevoegd in commit `afa168d1a849134630ded8d4523079c820839137` op 02-06-2026, verwijderd uit de tree in `a50052d` op 08-12-2026)
+- **Geheim (gemaskeerd):** `clar…DdOs` (header `X-API-Key`)
+- **Wat is het risico?** De repository is publiek. Het bestand is wel uit de huidige code verwijderd, maar de key is nog altijd zichtbaar in de geschiedenis (en stond ruim zes maanden in de gewone tree). Iedereen die de repo kloont of op GitHub naar die commit kijkt, kan de key lezen. Ze werd gebruikt om bij VDC (`/api/clara/tunnel-setup-script`) een tunnelscript op te halen; afhankelijk van de rechten van die key geeft ze mogelijk ook toegang tot andere Clara/VDC-API's.
+- **Hoe zou een aanvaller dit gebruiken (concept):** de key uit de geschiedenis kopiëren en zelf als "Clara" verzoeken sturen naar de VDC-API, bv. om tunnelconfiguratie of andere interne gegevens op te halen. Bots scannen publieke GitHub-repo's continu op zulke keys.
+- **Fix:** **ROTEREN.** Trek deze key in bij Clara/VDC en maak een nieuwe aan (die niet in Git komt). Controleer daarna in de VDC-logs of de key sinds juni door onbekende IP's werd gebruikt. Optioneel: de geschiedenis herschrijven (`git filter-repo --path scripts/vdc_tunnel.sh --invert-paths`) en force-pushen, maar dat helpt alleen in combinatie met rotatie, want forks en caches kunnen de key al hebben.
+
+### 2. [Laag] Verouderde Python-dependencies met bekende kwetsbaarheden (pymongo, python-dotenv) – OPGELOST
+- **Bestand:** `backend/requirements.txt` regels 5, 6, 8
+- **Wat is het risico?** `pymongo 4.9.2` heeft vijf bekende CVE's (o.a. een buffer over-read in de BSON-decoder, host-injectie via de connection string, GridFS-ID-verwarring). `python-dotenv 1.0.1` volgt symlinks bij het herschrijven van `.env`. In deze app is de concrete impact klein: geen GridFS, geen KMS, de connection string komt uit de eigen `.env` en `set_key()` wordt niet gebruikt. Daarom Laag.
+- **Hoe zou een aanvaller dit gebruiken (concept):** vooral via een gecompromitteerde of kwaadaardige MongoDB-server die gemanipuleerde antwoorden terugstuurt. Dat is geen realistisch scenario voor een publieke bezoeker.
+- **Fix:** minor-upgrades: `pymongo 4.9.2 → 4.18.3`, `motor 3.6.0 → 3.7.1` (nodig voor de nieuwere pymongo; vraagt `pymongo>=4.9,<5`) en `python-dotenv 1.0.1 → 1.2.2`. `pip check` is in orde, de import werkt en de smoke-test slaagt. pip-audit meldt na de fix geen pymongo- of dotenv-kwetsbaarheden meer.
+
+### 3. [Laag] Starlette 0.41.3 heeft bekende kwetsbaarheden – AANBEVELING
+- **Bestand:** `backend/requirements.txt` regels 1 en 3 (`fastapi==0.115.6` legt starlette vast op `<0.42`, dus `starlette>=0.40.0` levert in de praktijk 0.41.3 op)
+- **Wat is het risico?** Er zijn 8 advisories: DoS via multipart-forms en via de Range-header in `FileResponse`, een niet-gevalideerde Host-header/pad bij het opbouwen van `request.url`, `HTTPEndpoint`-methode-lookup, `StaticFiles` op Windows en ontbrekende limieten bij urlencoded forms. Ik heb de code nagelezen: de app gebruikt geen forms, geen `FileResponse`, geen `StaticFiles`, geen `HTTPEndpoint` en geen `request.url`. De concrete blootstelling is dus klein.
+- **Hoe zou een aanvaller dit gebruiken (concept):** vandaag niet zinvol. Het wordt relevant zodra iemand bv. een formulier-endpoint of bestandsdownload toevoegt.
+- **Fix (aanbeveling):** de fixes zitten in starlette 0.47.2/0.49.1 en 1.0.1–1.3.1. Dat vraagt een FastAPI-upgrade (0.115 → een recente release) en een starlette-major (1.x). Dat is een grotere sprong die getest moet worden, dus niet in deze branch. Plan het samen met een gewone onderhoudsronde en vervang dan ook `starlette>=0.40.0` door een vaste versie.
+
+### 4. [Laag] Kwetsbaarheden in de build-toolchain (react-scripts / CRA) – AANBEVELING
+- **Bestand:** `frontend/package.json` (`react-scripts 5.0.1`), `frontend/yarn.lock`
+- **Wat is het risico?** `yarn audit` meldt 52 issues (1 kritiek, 16 hoog). Alle zitten in de dev/build-keten van `react-scripts`: webpack-dev-server, websocket-driver (sockjs), svgo, postcss, serialize-javascript, nth-check enz. Ze komen niet in de bundle die bezoekers krijgen. De runtime-dependencies (react, dompurify, react-router-dom, …) hebben geen open advisories.
+- **Hoe zou een aanvaller dit gebruiken (concept):** alleen tegen een ontwikkelaar die `yarn start` draait en tegelijk een kwaadaardige site bezoekt (de broncode van de dev-server lekt), of via kwaadaardige SVG/CSS in de build.
+- **Fix (aanbeveling):** CRA wordt niet meer onderhouden. Op termijn naar Vite migreren (of naar `react-scripts`-vrije tooling). Tot dan: de dev-server niet op een publiek netwerk draaien. Een `resolutions`-blok kan sommige transitieve pakketten opkrikken, maar dat geeft risico op een kapotte build en is daarom niet toegepast.
+
+### 5. [Laag] Security-headers en CSP staan in de nginx-snippet alleen in commentaar – AANBEVELING
+- **Bestand:** `deploy/nginx-share-snippet.conf` regels 46–51
+- **Wat is het risico?** De FastAPI-backend zet zelf `X-Content-Type-Options`, `Referrer-Policy` en `X-Frame-Options`, maar de statische SPA wordt door nginx geserveerd. In de snippet staan HSTS, `X-Frame-Options`, `Permissions-Policy` enz. in commentaar, en een Content-Security-Policy ontbreekt helemaal. Of ze live actief zijn, heb ik niet gecontroleerd (geen verzoeken naar productie).
+- **Hoe zou een aanvaller dit gebruiken (concept):** clickjacking (grk.fm in een onzichtbaar iframe laden). Zonder CSP wordt een eventuele toekomstige XSS ook makkelijker uit te buiten.
+- **Fix (aanbeveling):** controleer op de server of de headers actief zijn (bv. `curl -I https://grk.fm`) en zet ze anders aan in het `server`-blok. Let op: een `add_header` in een `location` overschrijft die van het `server`-blok. Een CSP voegt extra bescherming toe, maar test die eerst in `Content-Security-Policy-Report-Only`-modus, omdat de site embeds gebruikt (YouTube/Vimeo/Spotify/Clara, Google Fonts, weserv).
+
+### 6. [Info] gitleaks-hit in `PresenterStack.jsx` is vals alarm
+- **Bestand:** `frontend/src/components/PresenterStack.jsx` regel 97 (commit `7cb68a2`)
+- **Wat is het?** `SLOT_CACHE_KEY = 'grk-presenter-slots-v1'` is de naam van een localStorage-sleutel, geen geheim. Er is geen actie nodig. Algemeen: alles in de frontend-code is publiek voor elke bezoeker. Ik heb de volledige frontend nagekeken op echte keys/tokens (ook `REACT_APP_*`) en niets gevonden.
+
+### 7. [Info] Rate limit van de browser-relay vertrouwt de `X-Real-IP`-header
+- **Bestand:** `backend/server.py` regel 437
+- **Wat is het?** `/api/now-playing/report` staat standaard uit (`ENABLE_BROWSER_RELAY=false`). Als je hem ooit aanzet, gebruikt de rate limit `X-Real-IP` als die header aanwezig is. Wie rechtstreeks (niet via nginx) bij de backend kan, kan die header vervalsen en de limiet omzeilen.
+- **Fix (aanbeveling):** laat de relay uit, of zorg dat nginx `X-Real-IP` altijd overschrijft (`proxy_set_header X-Real-IP $remote_addr;`) en dat poort 8001 niet publiek bereikbaar is.
+
+### 8. [Info] Source maps in de productiebuild
+- **Bestand:** `frontend/package.json` (CRA-standaard `GENERATE_SOURCEMAP=true`)
+- **Wat is het?** De build bevat `.map`-bestanden, waardoor de leesbare broncode online staat. Omdat de repo toch publiek is, is dat geen extra risico. Wil je ze weg, zet dan `GENERATE_SOURCEMAP=false` in de build-omgeving.
+
+### Gecontroleerd en in orde
+- CORS: expliciete origins, `*` wordt gefilterd, `allow_credentials=False`.
+- API-docs standaard uit. Het diagnostics-endpoint zit achter een token met `hmac.compare_digest` en geeft 404 zonder token.
+- Share/OG-endpoint: slug gevalideerd met een regex, `article_id` gevalideerd voor het in een URL komt (geen SSRF/path-injectie naar Clara), alle meta-waarden via `html.escape`, `og:image` alleen http(s), regex-vervanging via een functie (geen backreference-injectie).
+- MongoDB: geen gebruikersinput als query-dict, alleen strings uit een Pydantic-model met lengtelimieten.
+- Frontend: alle `dangerouslySetInnerHTML` gaat via DOMPurify (iframes alleen van toegelaten hosts, `rel=noopener` op `_blank`-links), URL's via `safeHttpUrl`, de `postMessage`-handler controleert de origin.
+- `prerender.js`: slugs worden genormaliseerd (geen path traversal bij het wegschrijven) en meta-waarden worden ge-escaped.
+- Geen `.env`-bestanden ooit gecommit (alleen `.env.example`). Geen Dockerfiles of GitHub Actions in de repo.
+
+## Build- en testresultaten (na de fix)
+- **Backend:** nieuwe venv met Python 3.13, `pip install -r backend/requirements.txt` in orde, `pip check` meldt geen conflicten, `python -m py_compile backend/server.py` in orde, de import van `server` lukt. Smoke-test met FastAPI TestClient (zonder DB): `/api/health` → 200 met security-headers, onbekende share-categorie → 404, diagnostics zonder token → 404, relay (uit) → 404, en `_inject_meta` escapet HTML correct.
+- **pip-audit na de fix:** pymongo- en python-dotenv-issues weg. Alleen starlette blijft over (bevinding 3).
+- **Frontend:** `yarn install --frozen-lockfile` in orde en `CI=true craco build` geslaagd (main.js 184 kB). De stap `node scripts/prerender.js` heb ik bewust niet gedraaid, omdat die de live Clara-API aanroept. Er zijn geen unit-tests in de repo. De frontend is in deze branch niet gewijzigd.
+
+## Wat nog bij jou ligt
+1. **ROTEREN:** de Clara/VDC API-key `clar…DdOs` (bevinding 1). Daarna de VDC-logs nakijken op misbruik sinds 02-06-2026.
+2. Optioneel: de Git-geschiedenis herschrijven om `scripts/vdc_tunnel.sh` te verwijderen (pas na de rotatie, met force-push; forks en clones houden een kopie).
+3. Aanbeveling: FastAPI en Starlette upgraden in een aparte onderhoudsronde (bevinding 3).
+4. Aanbeveling: op termijn CRA vervangen door Vite (bevinding 4).
+5. Aanbeveling: nginx-security-headers en een CSP live controleren en activeren (bevinding 5).
+6. De dependency-update (`motor`/`pymongo`/`python-dotenv`) testen tegen de echte MongoDB vóór de deploy.
+
+---
+⚠️ Niet mergen of deployen zonder akkoord van Yannick.
