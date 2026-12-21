@@ -1,6 +1,6 @@
 import React from 'react';
 import SEO from '../components/SEO';
-import LegalPage, { Bullets, FactList, Strong, TextLink } from '../components/LegalPage';
+import LegalPage, { Bullets, Rows, Strong, TextLink } from '../components/LegalPage';
 import { useCookieConsent } from '../context/CookieConsentContext';
 
 const BTN = 'inline-flex items-center px-6 py-3 rounded-full font-semibold transition-colors';
@@ -14,9 +14,9 @@ const ConsentStatus = () => {
       : 'Je hebt externe media geweigerd. Alleen noodzakelijke opslag is actief.';
   }
   return (
-    <div className="rounded-2xl bg-[#eef3f8] p-6 mb-12" data-testid="cookie-status">
-      <h2 className="text-[#062a4a] font-bold text-lg mb-1">Jouw keuze nu</h2>
-      <p className="text-[#062a4a]/80 mb-4" aria-live="polite">{status}</p>
+    <div className="rounded-2xl bg-[#eef3f8] p-6 md:p-8" data-testid="cookie-status">
+      <h2 className="text-[#062a4a] font-bold text-xl mb-1">Jouw keuze nu</h2>
+      <p className="mb-5" aria-live="polite">{status}</p>
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={openPreferences} data-testid="open-cookie-prefs-btn" className={`${BTN} bg-[#062a4a] text-white hover:bg-[#0a3a6b]`}>
           Cookievoorkeuren openen
@@ -31,48 +31,21 @@ const ConsentStatus = () => {
   );
 };
 
+const code = (name) => <code className="text-[0.9em] bg-[#eef3f8] px-1.5 py-0.5 rounded break-words">{name}</code>;
+
 const STORAGE = [
-  {
-    name: 'grk-cookie-consent',
-    rows: [
-      ['Doel', 'Onthoudt je cookiekeuze, zodat we die niet bij elk bezoek opnieuw vragen.'],
-      ['Bewaartijd', '6 maanden. Daarna vragen we je keuze opnieuw.'],
-    ],
-  },
-  {
-    name: 'grk-radio-volume',
-    rows: [
-      ['Doel', 'Onthoudt het volume dat je in de radiospeler instelt.'],
-      ['Bewaartijd', 'Tot je je browsergegevens wist.'],
-    ],
-  },
-  {
-    name: 'grk-recent-tracks',
-    rows: [
-      ['Doel', 'De nummers die GRK onlangs draaide, voor de lijst met vorige tracks. Dit is niet jouw persoonlijke luistergeschiedenis.'],
-      ['Bewaartijd', 'Maximaal 28 dagen per nummer.'],
-    ],
-  },
-  {
-    name: 'grk-cover-cache-v2',
-    rows: [
-      ['Doel', 'Onthoudt waar de albumhoezen staan, zodat ze sneller laden en we ze niet telkens opnieuw opzoeken.'],
-      ['Bewaartijd', 'Tot je je browsergegevens wist.'],
-    ],
-  },
-  {
-    name: 'grk-presenter-slots-v1',
-    rows: [
-      ['Doel', 'Onthoudt welke presentatorfoto’s bij het programma horen, zodat ze meteen verschijnen.'],
-      ['Bewaartijd', 'Wordt 30 minuten gebruikt en daarna vervangen bij een volgend bezoek.'],
-    ],
-  },
+  { name: 'Je cookiekeuze', text: 'Zodat we die niet bij elk bezoek opnieuw vragen.', facts: [['Bewaartijd', '6 maanden, daarna vragen we het opnieuw'], ['Technische naam', code('grk-cookie-consent')]] },
+  { name: 'Je volume', text: 'Het volume dat je in de radiospeler instelt.', facts: [['Bewaartijd', 'tot je je browsergegevens wist'], ['Technische naam', code('grk-radio-volume')]] },
+  { name: 'Vorige tracks', text: 'De nummers die GRK onlangs draaide, voor de lijst in de speler. Dit is niet jouw persoonlijke luistergeschiedenis.', facts: [['Bewaartijd', 'maximaal 28 dagen per nummer'], ['Technische naam', code('grk-recent-tracks')]] },
+  { name: 'Albumhoezen', text: 'Waar de hoezen staan, zodat ze sneller laden en we ze niet telkens opnieuw opzoeken.', facts: [['Bewaartijd', 'tot je je browsergegevens wist'], ['Technische naam', code('grk-cover-cache-v2')]] },
+  { name: 'Presentatorfoto’s', text: 'Welke foto’s bij het programma horen, zodat ze meteen verschijnen.', facts: [['Bewaartijd', '30 minuten in gebruik, daarna vervangen bij een volgend bezoek'], ['Technische naam', code('grk-presenter-slots-v1')]] },
 ];
 
 const SECTIONS = [
   {
     id: 'wat',
     title: 'Wat zijn cookies en lokale opslag?',
+    nav: 'Wat zijn cookies?',
     body: (
       <>
         <p>Een cookie is een klein tekstbestand dat een website in je browser bewaart. Lokale opslag (<em>localStorage</em>) doet iets gelijkaardigs, maar wordt niet automatisch naar een server meegestuurd.</p>
@@ -86,13 +59,14 @@ const SECTIONS = [
     body: (
       <>
         <p>Deze gegevens zijn nodig voor de radiospeler en om je cookiekeuze te onthouden. Daarvoor is geen toestemming nodig. Ze staan alleen in jouw browser: GRK leest ze niet uit op een server en gebruikt ze niet om je te volgen.</p>
-        <FactList items={STORAGE} />
+        <Rows items={STORAGE} />
       </>
     ),
   },
   {
     id: 'externe-media',
     title: 'Externe media, alleen met toestemming',
+    nav: 'Externe media',
     body: (
       <>
         <p>In sommige artikels en programma’s staat een video, audiofragment of bericht van een ander platform. Zodra zo’n onderdeel laadt, ontvangt dat platform je IP-adres en browsergegevens. Het kan ook eigen cookies plaatsen, bijvoorbeeld voor statistieken of advertenties.</p>
@@ -118,6 +92,7 @@ const SECTIONS = [
   {
     id: 'wijzigen',
     title: 'Je keuze wijzigen of alles wissen',
+    nav: 'Keuze wijzigen',
     body: (
       <>
         <p>Je kunt je toestemming altijd intrekken, bovenaan deze pagina of via “Cookievoorkeuren” onderaan elke pagina. Externe media worden dan meteen niet meer geladen.</p>
@@ -138,7 +113,8 @@ const CookiesPage = () => (
     <LegalPage
       title="Cookiebeleid"
       subtitle="Wat we in je browser bewaren, waarom en hoe lang."
-      version="Versie 2.0, 21 december 2026"
+      version="Versie 2.1, 21 december 2026"
+      lead="grk.fm plaatst zelf geen cookies. We bewaren alleen een paar instellingen in je browser, en video’s van andere platformen laden pas als jij dat toestaat."
       sections={SECTIONS}
     >
       <ConsentStatus />

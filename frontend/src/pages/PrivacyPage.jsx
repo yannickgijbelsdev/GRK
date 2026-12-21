@@ -1,105 +1,58 @@
 import React from 'react';
 import SEO from '../components/SEO';
-import LegalPage, { Bullets, FactList, Strong, TextLink } from '../components/LegalPage';
+import LegalPage, { Bullets, Rows, Strong, TextLink } from '../components/LegalPage';
 
 const PROCESSING = [
   {
-    name: 'De website bezoeken',
-    rows: [
-      ['Gegevens', 'IP-adres, browser en toestel, opgevraagde pagina en tijdstip.'],
-      ['Waarom', 'Om de site te tonen, te beveiligen en storingen op te lossen.'],
-      ['Rechtsgrond', 'Ons gerechtvaardigd belang in een veilige en werkende website.'],
-      ['Bewaartijd', 'Niet langer dan nodig voor beveiliging en het oplossen van storingen.'],
+    name: 'Je bezoekt de website',
+    text: 'We ontvangen je IP-adres, het type browser en toestel, de pagina die je opvraagt en het tijdstip. Dat is nodig om de site te tonen, te beveiligen en storingen op te lossen.',
+    facts: [
+      ['Rechtsgrond', 'ons gerechtvaardigd belang in een veilige en werkende website'],
+      ['Bewaartijd', 'niet langer dan nodig voor beveiliging en het oplossen van storingen'],
     ],
   },
   {
-    name: 'Online naar de radio luisteren',
-    rows: [
-      ['Gegevens', 'IP-adres, browser of toestel en het tijdstip waarop je luistert.'],
-      ['Waarom', 'Om de livestream naar jou te sturen. De verbinding start pas als de radio begint te spelen. We zien hoeveel mensen er luisteren, niet wie.'],
-      ['Rechtsgrond', 'Ons gerechtvaardigd belang om de livestream die je opvraagt te leveren.'],
-      ['Bewaartijd', 'Niet langer dan nodig om de stream te leveren en te beveiligen.'],
+    name: 'Je luistert online',
+    text: 'Om de radio naar je toe te sturen, ontvangt de livestream je IP-adres, je browser of toestel en het tijdstip. Dat begint pas als de radio speelt. We zien hoeveel mensen er luisteren, niet wie.',
+    facts: [
+      ['Rechtsgrond', 'ons gerechtvaardigd belang om de livestream die je opvraagt te leveren'],
+      ['Bewaartijd', 'niet langer dan nodig om de stream te leveren en te beveiligen'],
     ],
   },
   {
-    name: 'Ons contacteren',
-    rows: [
-      ['Gegevens', 'Je naam, e-mailadres of socialmediaprofiel en wat je ons schrijft.'],
-      ['Waarom', 'Om je vraag te beantwoorden.'],
-      ['Rechtsgrond', 'Ons gerechtvaardigd belang om te antwoorden op wie ons contacteert.'],
-      ['Bewaartijd', 'Zolang nodig om je vraag te behandelen en op te volgen.'],
+    name: 'Je contacteert ons',
+    text: 'We gebruiken je naam, je e-mailadres of socialmediaprofiel en je bericht om je te antwoorden.',
+    facts: [
+      ['Rechtsgrond', 'ons gerechtvaardigd belang om te antwoorden op wie ons contacteert'],
+      ['Bewaartijd', 'zolang nodig om je vraag te behandelen en op te volgen'],
     ],
   },
   {
-    name: 'Een plaat aanvragen',
-    rows: [
-      ['Gegevens', 'Je naam, het nummer dat je kiest, voor wie en waarom je het aanvraagt, en je telefoonnummer als je dat invult.'],
-      ['Waarom', 'Om je aanvraag te behandelen en in de uitzending te gebruiken. Wat je invult, kan dus op de radio te horen zijn. Vertel alleen iets persoonlijks over iemand anders, zoals over ziekte, als die persoon dat goedvindt.'],
-      ['Rechtsgrond', 'Je toestemming, die je geeft door het formulier te versturen.'],
-      ['Bewaartijd', 'Niet langer dan nodig voor de uitzending of actie waarvoor je het instuurt.'],
+    name: 'Je vraagt een plaat aan',
+    text: 'We gebruiken je naam, het nummer, voor wie en waarom je het aanvraagt, en je telefoonnummer als je dat invult. Wat je schrijft, kan op de radio te horen zijn. Vertel alleen iets persoonlijks over iemand anders, zoals over ziekte, als die persoon dat goedvindt.',
+    facts: [
+      ['Rechtsgrond', 'je toestemming, die je geeft door het formulier te versturen'],
+      ['Bewaartijd', 'niet langer dan nodig voor de uitzending of actie waarvoor je het instuurt'],
     ],
   },
   {
-    name: 'Externe video’s en berichten bekijken',
-    rows: [
-      ['Gegevens', 'IP-adres, browsergegevens en eventuele cookies van het platform.'],
-      ['Waarom', 'Om een video of bericht van een ander platform op onze site te tonen.'],
-      ['Rechtsgrond', 'Je toestemming, via de cookiemelding.'],
-      ['Bewaartijd', 'Je keuze bewaren we 6 maanden in je browser. Het platform bepaalt zelf hoe lang het gegevens bijhoudt.'],
+    name: 'Je bekijkt een externe video of post',
+    text: 'Het platform erachter, zoals YouTube of Vimeo, ontvangt je IP-adres en browsergegevens en kan cookies plaatsen. Dat gebeurt alleen als je externe media toestaat.',
+    facts: [
+      ['Rechtsgrond', 'je toestemming, via de cookiemelding'],
+      ['Bewaartijd', 'je keuze blijft 6 maanden in je browser. Het platform bepaalt zelf hoe lang het gegevens bijhoudt'],
     ],
   },
 ];
 
 const RECIPIENTS = [
-  {
-    name: 'Koodh',
-    rows: [
-      ['Rol', 'Bouwt en beheert onze website, het nieuwssysteem en de formulieren.'],
-      ['Ontvangt', 'De technische gegevens van je bezoek en wat je in een formulier invult. De website draait op servers in Nederland en België.'],
-    ],
-  },
-  {
-    name: 'Level27',
-    rows: [
-      ['Rol', 'Levert de livestream van de radio.'],
-      ['Ontvangt', 'Je IP-adres en technische gegevens wanneer je luistert.'],
-    ],
-  },
-  {
-    name: 'Hetzner',
-    rows: [
-      ['Rol', 'Bewaart de foto’s, audio en video’s van onze artikels, op servers in Duitsland.'],
-      ['Ontvangt', 'Je IP-adres en browsergegevens.'],
-    ],
-  },
-  {
-    name: 'Apple (iTunes)',
-    rows: [
-      ['Rol', 'Levert de albumhoezen.'],
-      ['Ontvangt', 'Je IP-adres en de titel van het nummer dat GRK draait of dat in een lijst staat.'],
-    ],
-  },
-  {
-    name: 'Google Fonts en CDNFonts',
-    rows: [
-      ['Rol', 'Leveren de lettertypes van de site.'],
-      ['Ontvangen', 'Je IP-adres en browsergegevens.'],
-    ],
-  },
-  {
-    name: 'images.weserv.nl',
-    rows: [
-      ['Rol', 'Verkleint en toont foto’s, zoals die van onze presentatoren.'],
-      ['Ontvangt', 'Je IP-adres en browsergegevens.'],
-    ],
-  },
-  {
-    name: 'YouTube, Vimeo, Spotify, SoundCloud, Facebook, Instagram, X en TikTok',
-    rows: [
-      ['Rol', 'Tonen video’s, audio en berichten in onze artikels en programma’s.'],
-      ['Ontvangen', 'Je IP-adres, browsergegevens en eventuele cookies. Alleen als je externe media toestaat.'],
-    ],
-  },
+  { name: 'Koodh', text: 'Bouwt en beheert de website, het nieuwssysteem en de formulieren. Ontvangt de technische gegevens van je bezoek en wat je in een formulier invult. De website draait op servers in Nederland en België.' },
+  { name: 'Level27', text: 'Levert de livestream. Ontvangt je IP-adres en technische gegevens wanneer je luistert.' },
+  { name: 'Hetzner', text: 'Bewaart de foto’s, audio en video’s van onze artikels op servers in Duitsland. Ontvangt je IP-adres en browsergegevens.' },
+  { name: 'Apple (iTunes)', text: 'Levert de albumhoezen. Ontvangt je IP-adres en de titel van een nummer dat GRK draait of dat in een lijst staat.' },
+  { name: 'Google Fonts en CDNFonts', text: 'Leveren de lettertypes. Ontvangen je IP-adres en browsergegevens.' },
+  { name: 'images.weserv.nl', text: 'Verkleint en toont foto’s, zoals die van onze presentatoren. Ontvangt je IP-adres en browsergegevens.' },
+  { name: 'Videoplatformen en sociale media', text: 'YouTube, Vimeo, Spotify, SoundCloud, Facebook, Instagram, X en TikTok. Ontvangen je IP-adres, browsergegevens en eventuele cookies, maar alleen als je externe media toestaat.' },
 ];
 
 const SECTIONS = [
@@ -122,10 +75,11 @@ const SECTIONS = [
   {
     id: 'gegevens',
     title: 'Welke gegevens gebruiken we, en waarom?',
+    nav: 'Wat we gebruiken',
     body: (
       <>
         <p>Je hoeft geen account te maken om grk.fm te gebruiken. Dit zijn de situaties waarin we gegevens verwerken:</p>
-        <FactList items={PROCESSING} />
+        <Rows items={PROCESSING} />
         <p>Je bent nooit verplicht ons gegevens te geven. Zonder IP-adres kunnen we de site en de stream technisch wel niet naar je toestellen sturen, en zonder contactgegevens kunnen we niet antwoorden.</p>
       </>
     ),
@@ -133,15 +87,17 @@ const SECTIONS = [
   {
     id: 'browser',
     title: 'Wat staat er in je browser?',
+    nav: 'In je browser',
     body: <p>We bewaren enkele instellingen in je browser, zoals je volume en je cookiekeuze. De volledige lijst, met doel en bewaartijd, staat in ons <TextLink to="/cookies">cookiebeleid</TextLink>.</p>,
   },
   {
     id: 'ontvangers',
     title: 'Wie ontvangt je gegevens?',
+    nav: 'Wie het ontvangt',
     body: (
       <>
         <p>We verkopen je gegevens niet. Deze partijen ontvangen ze wel, omdat ze een deel van de site of de radio leveren:</p>
-        <FactList items={RECIPIENTS} />
+        <Rows items={RECIPIENTS} />
         <p>Voor de hoezen, lettertypes en foto’s steunen we op ons gerechtvaardigd belang om de site goed te tonen. We sturen daarbij nooit je naam of contactgegevens mee. Als de wet ons ertoe verplicht, kunnen we gegevens ook aan een overheid bezorgen.</p>
       </>
     ),
@@ -149,6 +105,7 @@ const SECTIONS = [
   {
     id: 'buiten-europa',
     title: 'Gaan gegevens buiten Europa?',
+    nav: 'Buiten Europa',
     body: <p>Dat kan. Onder meer Apple, Google, Vimeo, Meta, X en TikTok kunnen gegevens verwerken buiten de Europese Economische Ruimte, bijvoorbeeld in de Verenigde Staten. Hoe ze je gegevens daar beschermen, staat in hun eigen privacybeleid. Wil je er meer over weten, mail ons dan.</p>,
   },
   {
@@ -214,18 +171,10 @@ const PrivacyPage = () => (
     <LegalPage
       title="Privacybeleid"
       subtitle="Welke gegevens we gebruiken, waarom, en wat je zelf kunt beslissen."
-      version="Versie 2.0, 21 december 2026"
+      version="Versie 2.1, 21 december 2026"
+      lead="We volgen je niet, tonen geen gepersonaliseerde reclame en verkopen je gegevens niet. Video’s van andere platformen laden pas als jij dat toestaat."
       sections={SECTIONS}
-    >
-      <div className="rounded-2xl bg-[#eef3f8] p-6 mb-12 text-[#062a4a]/80 leading-relaxed">
-        <h2 className="text-[#062a4a] font-bold text-lg mb-3">Kort samengevat</h2>
-        <Bullets>
-          <li>We volgen je niet, tonen geen gepersonaliseerde reclame en verkopen je gegevens niet.</li>
-          <li>Video’s en berichten van andere platformen laden pas als je dat toestaat.</li>
-          <li>Je kunt je gegevens altijd opvragen, laten verbeteren of laten wissen via <TextLink href="mailto:info@grk.fm">info@grk.fm</TextLink>.</li>
-        </Bullets>
-      </div>
-    </LegalPage>
+    />
   </>
 );
 

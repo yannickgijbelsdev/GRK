@@ -1,35 +1,81 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronDown } from 'lucide-react';
 import PageHeader from './PageHeader';
 
-const LINK = 'underline font-semibold text-[#062a4a]';
+const LINK = 'underline underline-offset-4 decoration-2 decoration-[#9db8d6] hover:decoration-[#2a5d99] font-semibold text-[#2a5d99]';
 
-/** Shared layout for the privacy and cookie pages. */
-const LegalPage = ({ title, subtitle, version, sections, children }) => (
-  <>
-    <PageHeader title={title} subtitle={subtitle} />
-    <section className="py-12 md:py-16 page-pad-bottom">
-      <div className="max-w-3xl mx-auto px-6 lg:px-10">
-        <p className="text-sm text-[#4a6480] mb-8">{version}</p>
-        <nav aria-label="Op deze pagina" className="mb-12 border-y border-[#e1e8f0] py-6">
-          <h2 className="text-[#062a4a] font-bold mb-3">Op deze pagina</h2>
-          <ol className="grid sm:grid-cols-2 gap-x-8 gap-y-2 text-base list-decimal pl-5 text-[#4a6480]">
-            {sections.map((s) => (
-              <li key={s.id}><a href={`#${s.id}`} className="text-[#2a5d99] hover:underline">{s.title}</a></li>
-            ))}
-          </ol>
-        </nav>
-        {children}
-        {sections.map((s, i) => (
-          <section key={s.id} id={s.id} className="mb-12 scroll-mt-28">
-            <h2 className="text-[#062a4a] text-2xl md:text-3xl font-bold mb-4">{i + 1}. {s.title}</h2>
-            <div className="text-[#062a4a]/80 text-base leading-relaxed space-y-4">{s.body}</div>
-          </section>
-        ))}
+// The section being read: the last one whose heading passed the fixed header.
+const useActiveSection = (sections) => {
+  const [active, setActive] = useState(sections[0].id);
+  useEffect(() => {
+    const onScroll = () => {
+      const passed = sections.filter((s) => {
+        const el = document.getElementById(s.id);
+        return el && el.getBoundingClientRect().top < 180;
+      });
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const last = atEnd ? sections[sections.length - 1] : passed[passed.length - 1];
+      setActive((last || sections[0]).id);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [sections]);
+  return active;
+};
+
+/** Shared layout for the privacy and cookie pages: menu left, text right. */
+const LegalPage = ({ title, subtitle, version, lead, sections, children }) => {
+  const active = useActiveSection(sections);
+  return (
+    <>
+      <PageHeader title={title} subtitle={subtitle} />
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-10 md:pt-16 page-pad-bottom lg:grid lg:grid-cols-[15rem_minmax(0,44rem)] lg:gap-20">
+        <aside>
+          <nav aria-label="Op deze pagina" className="hidden lg:block sticky top-36" data-testid="legal-nav">
+            <ul className="space-y-1">
+              {sections.map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={`#${s.id}`}
+                    aria-current={active === s.id ? 'location' : undefined}
+                    className={`block rounded-xl px-4 py-2.5 leading-snug transition-colors ${active === s.id ? 'bg-[#e4ecf5] text-[#062a4a] font-bold' : 'text-[#3d5872] hover:text-[#062a4a] hover:bg-[#f3f6fa]'}`}
+                  >
+                    {s.nav || s.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <details className="lg:hidden group rounded-2xl bg-[#eef3f8] mb-10">
+            <summary className="flex items-center justify-between px-5 py-4 font-bold text-[#062a4a] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              Op deze pagina
+              <ChevronDown size={20} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <ul className="px-5 pb-4">
+              {sections.map((s) => (
+                <li key={s.id}><a href={`#${s.id}`} className="block py-2.5 text-[#2a5d99] font-semibold">{s.nav || s.title}</a></li>
+              ))}
+            </ul>
+          </details>
+        </aside>
+
+        <article className="min-w-0 text-[#24405c] text-[1.0625rem] md:text-lg leading-[1.7]">
+          <p className="text-[#062a4a] text-2xl md:text-[1.75rem] font-bold leading-snug tracking-tight mb-8">{lead}</p>
+          {children}
+          {sections.map((s) => (
+            <section key={s.id} id={s.id} className="pt-14 md:pt-20 scroll-mt-20 md:scroll-mt-24">
+              <h2 className="text-[#062a4a] text-[1.75rem] md:text-4xl font-black tracking-tight leading-tight mb-5">{s.title}</h2>
+              <div className="space-y-5">{s.body}</div>
+            </section>
+          ))}
+          <p className="mt-16 text-base text-[#3d5872]">{version}</p>
+        </article>
       </div>
-    </section>
-  </>
-);
+    </>
+  );
+};
 
 export const TextLink = ({ to, href, children }) => {
   if (to) return <Link to={to} className={LINK}>{children}</Link>;
@@ -39,30 +85,25 @@ export const TextLink = ({ to, href, children }) => {
   );
 };
 
-export const Bullets = ({ children }) => <ul className="list-disc pl-5 space-y-2">{children}</ul>;
+export const Bullets = ({ children }) => <ul className="list-disc pl-6 space-y-2.5 marker:text-[#2a5d99]">{children}</ul>;
 
 export const Strong = ({ children }) => <strong className="text-[#062a4a]">{children}</strong>;
 
-/**
- * Rows of facts: `items` = [{ name, rows: [[label, value], …] }]. A
- * definition list instead of a table, so nothing scrolls sideways on a phone.
- */
-export const FactList = ({ items }) => (
-  <div className="border-t border-[#e1e8f0]">
+/** Name on the left, explanation on the right; stacked on a phone. */
+export const Rows = ({ items }) => (
+  <dl className="divide-y divide-[#d8e2ed] border-y border-[#d8e2ed]">
     {items.map((item) => (
-      <div key={item.name} className="border-b border-[#e1e8f0] py-5">
-        <h3 className="text-[#062a4a] font-bold mb-2 break-words">{item.name}</h3>
-        <dl className="text-sm space-y-1.5">
-          {item.rows.map(([label, value]) => (
-            <div key={label} className="sm:grid sm:grid-cols-[8.5rem_1fr] sm:gap-4">
-              <dt className="text-[#062a4a] font-semibold">{label}</dt>
-              <dd>{value}</dd>
-            </div>
+      <div key={item.name} className="py-6 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8">
+        <dt className="text-[#062a4a] text-lg md:text-xl font-bold leading-snug mb-2 md:mb-0">{item.name}</dt>
+        <dd>
+          <p>{item.text}</p>
+          {(item.facts || []).map(([label, value]) => (
+            <p key={label} className="mt-3 text-base leading-relaxed"><strong className="text-[#062a4a]">{label}:</strong> {value}</p>
           ))}
-        </dl>
+        </dd>
       </div>
     ))}
-  </div>
+  </dl>
 );
 
 export default LegalPage;
