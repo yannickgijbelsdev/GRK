@@ -1,4 +1,7 @@
 import React from 'react';
+import EmbedConsent from './EmbedConsent';
+import { useCookieConsent } from '../context/CookieConsentContext';
+import { needsMediaConsent } from '../lib/embeds';
 
 // Append parameters that ask the embed provider (Vimeo/YouTube/iframe) to
 // autoplay muted. The audio stream is the primary source; the hero video is
@@ -22,13 +25,14 @@ const withSoundParams = (url) => {
  * presenter foto / vinyl staat.
  */
 const ShowVideo = ({ embedUrl, title = '', withSound = false, className = 'hero-show-video relative mx-auto pointer-events-auto z-[7]' }) => {
+  const { isAllowed } = useCookieConsent();
   const src = withSound ? withSoundParams(embedUrl) : withMutedParams(embedUrl);
   if (!src) return null;
   return (
     // In the normal page flow, centred; the hero adds the room for the header.
     <div className={className}>
       <div className="show-video-frame">
-        <iframe
+        {needsMediaConsent(src) && !isAllowed('media') ? <EmbedConsent src={src} /> : <iframe
           src={src}
           title={title || 'Livestream'}
           className="show-video-iframe"
@@ -36,7 +40,7 @@ const ShowVideo = ({ embedUrl, title = '', withSound = false, className = 'hero-
           allow="autoplay; encrypted-media; picture-in-picture"
           allowFullScreen
           data-testid="show-livestream-iframe"
-        />
+        />}
       </div>
     </div>
   );

@@ -1,67 +1,180 @@
 import React from 'react';
-import PageHeader from '../components/PageHeader';
 import SEO from '../components/SEO';
+import LegalPage, { Bullets, Rows, Strong, TextLink } from '../components/LegalPage';
 
-const Section = ({ title, children }) => (
-  <section className="mb-10">
-    <h2 className="text-[#062a4a] text-2xl md:text-3xl font-bold mb-4">{title}</h2>
-    <div className="text-[#062a4a]/80 text-base leading-relaxed space-y-3">{children}</div>
-  </section>
-);
+const PROCESSING = [
+  {
+    name: 'Je bezoekt de website',
+    text: 'We ontvangen je IP-adres, het type browser en toestel, de pagina die je opvraagt en het tijdstip. Dat is nodig om de site te tonen, te beveiligen en storingen op te lossen.',
+    facts: [
+      ['Rechtsgrond', 'ons gerechtvaardigd belang in een veilige en werkende website'],
+      ['Bewaartijd', 'niet langer dan nodig voor beveiliging en het oplossen van storingen'],
+    ],
+  },
+  {
+    name: 'Je luistert online',
+    text: 'Om de radio naar je toe te sturen, ontvangt de livestream je IP-adres, je browser of toestel en het tijdstip. Dat begint pas als de radio speelt. We zien hoeveel mensen er luisteren, niet wie.',
+    facts: [
+      ['Rechtsgrond', 'ons gerechtvaardigd belang om de livestream die je opvraagt te leveren'],
+      ['Bewaartijd', 'niet langer dan nodig om de stream te leveren en te beveiligen'],
+    ],
+  },
+  {
+    name: 'Je contacteert ons',
+    text: 'We gebruiken je naam, je e-mailadres of socialmediaprofiel en je bericht om je te antwoorden.',
+    facts: [
+      ['Rechtsgrond', 'ons gerechtvaardigd belang om te antwoorden op wie ons contacteert'],
+      ['Bewaartijd', 'zolang nodig om je vraag te behandelen en op te volgen'],
+    ],
+  },
+  {
+    name: 'Je vraagt een plaat aan',
+    text: 'We gebruiken je naam, het nummer, voor wie en waarom je het aanvraagt, en je telefoonnummer als je dat invult. Wat je schrijft, kan op de radio te horen zijn. Vertel alleen iets persoonlijks over iemand anders, zoals over ziekte, als die persoon dat goedvindt.',
+    facts: [
+      ['Rechtsgrond', 'je toestemming, die je geeft door het formulier te versturen'],
+      ['Bewaartijd', 'niet langer dan nodig voor de uitzending of actie waarvoor je het instuurt'],
+    ],
+  },
+  {
+    name: 'Je bekijkt een externe video of post',
+    text: 'Het platform erachter, zoals YouTube of Vimeo, ontvangt je IP-adres en browsergegevens en kan cookies plaatsen. Dat gebeurt alleen als je externe media toestaat.',
+    facts: [
+      ['Rechtsgrond', 'je toestemming, via de cookiemelding'],
+      ['Bewaartijd', 'je keuze blijft 6 maanden in je browser. Het platform bepaalt zelf hoe lang het gegevens bijhoudt'],
+    ],
+  },
+];
+
+const RECIPIENTS = [
+  { name: 'Koodh', text: 'Bouwt en beheert de website, het nieuwssysteem en de formulieren. Ontvangt de technische gegevens van je bezoek en wat je in een formulier invult. De website draait op servers in Nederland en België.' },
+  { name: 'Level27', text: 'Levert de livestream. Ontvangt je IP-adres en technische gegevens wanneer je luistert.' },
+  { name: 'Hetzner', text: 'Bewaart de foto’s, audio en video’s van onze artikels op servers in Duitsland. Ontvangt je IP-adres en browsergegevens.' },
+  { name: 'Apple (iTunes)', text: 'Levert de albumhoezen. Ontvangt je IP-adres en de titel van een nummer dat GRK draait of dat in een lijst staat.' },
+  { name: 'Google Fonts en CDNFonts', text: 'Leveren de lettertypes. Ontvangen je IP-adres en browsergegevens.' },
+  { name: 'images.weserv.nl en Unsplash', text: 'Leveren foto’s, zoals die van onze presentatoren en programma’s. Ontvangen je IP-adres en browsergegevens.' },
+  { name: 'Videoplatformen en sociale media', text: 'YouTube, Vimeo, Spotify, SoundCloud, Facebook, Instagram, X en TikTok. Ontvangen je IP-adres, browsergegevens en eventuele cookies, maar alleen als je externe media toestaat.' },
+];
+
+const SECTIONS = [
+  {
+    id: 'wie',
+    title: 'Wie zijn we?',
+    body: (
+      <>
+        <p>GRK is de stadsradio van Genk. Voor de verwerking van je gegevens op de website grk.fm en via onze livestream is verantwoordelijk:</p>
+        <address className="not-italic text-[#062a4a]">
+          <Strong>Genker Radio Kontakt vzw (GRK)</Strong><br />
+          Noordlaan 6A, 3600 Genk, België<br />
+          Ondernemingsnummer 0422.928.512<br />
+          <TextLink href="mailto:info@grk.fm">info@grk.fm</TextLink>
+        </address>
+        <p>Dit beleid geldt niet voor websites en apps van anderen waarnaar we linken.</p>
+      </>
+    ),
+  },
+  {
+    id: 'gegevens',
+    title: 'Welke gegevens gebruiken we, en waarom?',
+    nav: 'Wat we gebruiken',
+    body: (
+      <>
+        <p>Je hoeft geen account te maken om grk.fm te gebruiken. Dit zijn de situaties waarin we gegevens verwerken:</p>
+        <Rows items={PROCESSING} />
+        <p>Je bent nooit verplicht ons gegevens te geven. Zonder IP-adres kunnen we de site en de stream technisch wel niet naar je toestellen sturen, en zonder contactgegevens kunnen we niet antwoorden.</p>
+      </>
+    ),
+  },
+  {
+    id: 'browser',
+    title: 'Wat staat er in je browser?',
+    nav: 'In je browser',
+    body: <p>We bewaren enkele instellingen in je browser, zoals je volume en je cookiekeuze. De volledige lijst, met doel en bewaartijd, staat in ons <TextLink to="/cookies">cookiebeleid</TextLink>.</p>,
+  },
+  {
+    id: 'ontvangers',
+    title: 'Wie ontvangt je gegevens?',
+    nav: 'Wie het ontvangt',
+    body: (
+      <>
+        <p>We verkopen je gegevens niet. Deze partijen ontvangen ze wel, omdat ze een deel van de site of de radio leveren:</p>
+        <Rows items={RECIPIENTS} />
+        <p>Voor de hoezen, lettertypes en foto’s steunen we op ons gerechtvaardigd belang om de site goed te tonen. We sturen daarbij nooit je naam of contactgegevens mee. Als de wet ons ertoe verplicht, kunnen we gegevens ook aan een overheid bezorgen.</p>
+      </>
+    ),
+  },
+  {
+    id: 'buiten-europa',
+    title: 'Gaan gegevens buiten Europa?',
+    nav: 'Buiten Europa',
+    body: <p>Dat kan. Onder meer Apple, Google, Vimeo, Meta, X en TikTok kunnen gegevens verwerken buiten de Europese Economische Ruimte, bijvoorbeeld in de Verenigde Staten. Hoe ze je gegevens daar beschermen, staat in hun eigen privacybeleid. Wil je er meer over weten, mail ons dan.</p>,
+  },
+  {
+    id: 'niet',
+    title: 'Wat we niet doen',
+    body: (
+      <Bullets>
+        <li>We tonen geen gepersonaliseerde advertenties en maken geen profiel van je.</li>
+        <li>We gebruiken geen bezoekersstatistieken zoals Google Analytics.</li>
+        <li>We nemen geen automatische beslissingen over jou.</li>
+      </Bullets>
+    ),
+  },
+  {
+    id: 'rechten',
+    title: 'Je rechten',
+    body: (
+      <>
+        <p>Je kunt ons altijd vragen om:</p>
+        <Bullets>
+          <li>je gegevens in te kijken of er een kopie van te krijgen;</li>
+          <li>foute gegevens te verbeteren;</li>
+          <li>je gegevens te wissen;</li>
+          <li>het gebruik van je gegevens te beperken;</li>
+          <li>je gegevens over te dragen aan jou of een andere organisatie, als we ze op basis van je toestemming verwerken.</li>
+        </Bullets>
+        <p><Strong>Bezwaar maken.</Strong> Steunen we op ons gerechtvaardigd belang, dan kun je daartegen bezwaar maken om redenen die met jouw situatie te maken hebben.</p>
+        <p><Strong>Toestemming intrekken.</Strong> Dat kan op elk moment, voor externe media via het <TextLink to="/cookies">cookiebeleid</TextLink> en voor een aangevraagde plaat per e-mail. Wat voordien gebeurde, blijft geldig.</p>
+        <p>Mail je vraag naar <TextLink href="mailto:info@grk.fm">info@grk.fm</TextLink>. Je krijgt binnen een maand antwoord. Bij een ingewikkelde vraag mag dat twee maanden langer duren, en dan laten we je dat binnen de eerste maand weten. Het is gratis. Soms vragen we extra informatie om zeker te zijn dat jij het bent.</p>
+      </>
+    ),
+  },
+  {
+    id: 'klacht',
+    title: 'Een klacht indienen',
+    body: (
+      <>
+        <p>Ben je niet tevreden over hoe we met je gegevens omgaan? Laat het ons weten, dan zoeken we een oplossing. Je kunt ook altijd een klacht indienen bij de Belgische toezichthouder:</p>
+        <address className="not-italic text-[#062a4a]">
+          <Strong>Gegevensbeschermingsautoriteit</Strong><br />
+          Drukpersstraat 35, 1000 Brussel<br />
+          <TextLink href="mailto:contact@apd-gba.be">contact@apd-gba.be</TextLink><br />
+          <TextLink href="https://www.gegevensbeschermingsautoriteit.be">gegevensbeschermingsautoriteit.be</TextLink>
+        </address>
+      </>
+    ),
+  },
+  {
+    id: 'jongeren',
+    title: 'Jonger dan 13?',
+    body: <p>Vraag dan eerst aan een ouder of voogd of je externe media mag toestaan of een formulier mag versturen.</p>,
+  },
+  {
+    id: 'wijzigingen',
+    title: 'Wijzigingen',
+    body: <p>Verandert er iets aan de site of aan de regels, dan passen we deze pagina aan. Bovenaan zie je de versie en de datum. Hebben we voor iets nieuws je toestemming nodig, dan vragen we die opnieuw.</p>,
+  },
+];
 
 const PrivacyPage = () => (
   <>
-    <SEO title="Privacybeleid" description="Hoe GRK omgaat met jouw gegevens — onze privacypolicy." url="https://grk.fm/privacy" />
-    <PageHeader title="Privacybeleid" subtitle="Hoe wij omgaan met jouw gegevens." />
-    <section className="py-12 md:py-16 page-pad-bottom">
-      <div className="max-w-3xl mx-auto px-6 lg:px-10">
-        <Section title="1. Wie zijn we?">
-          <p>GRK is een online radiostation. We zenden uit op <strong>107.4 FM in Genk</strong>, op <strong>DAB+ in heel Limburg</strong> en je vindt ons ook in de <strong>Radioplayer-app</strong>. Dit privacybeleid is van toepassing op de website grk.fm en de bijbehorende streaming-dienst.</p>
-        </Section>
-
-        <Section title="2. Welke gegevens verzamelen we?">
-          <ul className="list-disc pl-5 space-y-2">
-            <li><strong className="text-[#062a4a]">Technische gegevens</strong> — IP-adres, browsertype en bezoektijden. Deze gebruiken we anoniem voor statistiek en beveiliging.</li>
-            <li><strong className="text-[#062a4a]">Voorkeuren</strong> — Cookie-instellingen, audio-volume, recent gedraaide nummers (lokaal in jouw browser).</li>
-            <li><strong className="text-[#062a4a]">Contactgegevens</strong> — Alleen wanneer je ons spontaan contacteert via socials of e-mail.</li>
-          </ul>
-        </Section>
-
-        <Section title="3. Waarom verwerken we deze gegevens?">
-          <ul className="list-disc pl-5 space-y-2">
-            <li>De website en de live-stream technisch te laten werken;</li>
-            <li>Jouw voorkeuren te onthouden zodat je niet bij elk bezoek je instellingen opnieuw moet zetten;</li>
-            <li>De website continu te verbeteren op basis van geanonimiseerde statistieken;</li>
-            <li>Te reageren wanneer je ons zelf contacteert.</li>
-          </ul>
-        </Section>
-
-        <Section title="4. Hoe lang bewaren we gegevens?">
-          <p>We bewaren persoonsgegevens niet langer dan strikt noodzakelijk. Recent gedraaide nummers worden bv. maximaal 3 dagen lokaal in jouw browser bewaard. Cookie-voorkeuren maximaal 1 jaar. Zie ook onze <a className="underline font-semibold text-[#062a4a]" href="/cookies">cookiepagina</a>.</p>
-        </Section>
-
-        <Section title="5. Met wie delen we gegevens?">
-          <p>We verkopen jouw gegevens niet. We delen alleen het strikt noodzakelijke met partijen die nodig zijn om de dienst te leveren (bv. de streaming-provider die de live audio levert). Voor cover-art doen we anonieme zoekopdrachten naar publieke catalogi (zoals iTunes Search) zonder dat we daarbij persoonsgegevens meesturen.</p>
-        </Section>
-
-        <Section title="6. Jouw rechten">
-          <ul className="list-disc pl-5 space-y-2">
-            <li>Recht op inzage in jouw gegevens;</li>
-            <li>Recht op correctie en verwijdering;</li>
-            <li>Recht om jouw toestemming voor cookies in te trekken via de <a className="underline font-semibold text-[#062a4a]" href="/cookies">cookiepagina</a>;</li>
-            <li>Recht om een klacht in te dienen bij de bevoegde gegevensbeschermingsautoriteit.</li>
-          </ul>
-        </Section>
-
-        <Section title="8. Contact">
-          <p>Vragen, opmerkingen of wens je een recht uit te oefenen? Stuur ons gerust een mail op <a href="mailto:info@grk.fm" className="underline font-semibold text-[#062a4a]">info@grk.fm</a>.</p>
-        </Section>
-
-        <Section title="9. Wijzigingen">
-          <p>Dit beleid kan af en toe geüpdatet worden. Wijzigingen publiceren we hier; bij ingrijpende wijzigingen vragen we opnieuw je cookie-toestemming.</p>
-        </Section>
-      </div>
-    </section>
+    <SEO title="Privacybeleid" description="Welke gegevens GRK gebruikt, waarom, wie ze ontvangt en welke rechten je hebt." url="https://grk.fm/privacy" />
+    <LegalPage
+      title="Privacybeleid"
+      subtitle="Welke gegevens we gebruiken, waarom, en wat je zelf kunt beslissen."
+      version="Versie 2.2, 21 december 2026"
+      lead="We volgen je niet, tonen geen gepersonaliseerde reclame en verkopen je gegevens niet. Video’s van andere platformen laden pas als jij dat toestaat."
+      sections={SECTIONS}
+    />
   </>
 );
 

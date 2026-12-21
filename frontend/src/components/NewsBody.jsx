@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import CustomAudioPlayer from './CustomAudioPlayer';
+import { useCookieConsent } from '../context/CookieConsentContext';
 import { sanitizeHtml, safeHttpUrl } from '../lib/sanitize';
 
 const AUDIO_TAG_REGEX = /<audio[^>]*>[\s\S]*?<\/audio>|<audio[^>]*\/?>/gi;
@@ -11,6 +12,8 @@ const SRC_REGEX = /(?:src|data-src)=["']([^"']+)["']/i;
  * dangerouslySetInnerHTML inside `.news-body`.
  */
 const NewsBody = ({ html, title }) => {
+  const { isAllowed, allowMedia } = useCookieConsent();
+  const mediaAllowed = isAllowed('media');
   const segments = useMemo(() => {
     if (!html) return [];
     const result = [];
@@ -40,7 +43,7 @@ const NewsBody = ({ html, title }) => {
   if (!html) return null;
 
   return (
-    <div className="news-body text-[#2a3a4a] text-lg leading-relaxed" data-testid="news-detail-body">
+    <div className="news-body text-[#2a3a4a] text-lg leading-relaxed" data-testid="news-detail-body" onClick={(e) => { if (e.target.closest('[data-allow-media]')) allowMedia(); }}>
       {segments.map((seg, i) => {
         if (seg.kind === 'audio') {
           return (
@@ -50,7 +53,7 @@ const NewsBody = ({ html, title }) => {
           );
         }
         if (!seg.value || !seg.value.trim()) return null;
-        return <div key={`h-${i}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(seg.value) }} />;
+        return <div key={`h-${i}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(seg.value, { allowMedia: mediaAllowed }) }} />;
       })}
     </div>
   );

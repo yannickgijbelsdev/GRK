@@ -1,6 +1,6 @@
 import React from 'react';
 import './App.css';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -26,6 +26,13 @@ import SelectedPage from './pages/SelectedPage';
 import CookiesPage from './pages/CookiesPage';
 import PrivacyPage from './pages/PrivacyPage';
 import TermsPage from './pages/TermsPage';
+
+// "Deel artikel" shares /api/share/… so previews show the article's photo.
+// A person who opens that link gets the article itself.
+const SharedArticle = () => {
+  const { kind, slug } = useParams();
+  return <Navigate to={`/${kind}/${slug}`} replace />;
+};
 
 function App() {
   return (
@@ -61,6 +68,7 @@ function App() {
                 <Route path="/luister-live" element={<ListenPage />} />
                 <Route path="/luister" element={<ListenPage />} />
                 <Route path="/selected" element={<SelectedPage />} />
+                <Route path="/api/share/:kind/:slug" element={<SharedArticle />} />
                 <Route path="/cookies" element={<CookiesPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="/voorwaarden" element={<TermsPage />} />

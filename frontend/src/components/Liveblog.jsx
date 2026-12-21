@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useCookieConsent } from '../context/CookieConsentContext';
 import { sanitizeHtml, safeHttpUrl } from '../lib/sanitize';
 
 /**
@@ -26,12 +27,14 @@ const fmtTime = (iso) => {
 };
 
 // Strip tooltip-leaking `title` / `alt` attributes from any inline <img>.
-const sanitizeBody = (html = '') =>
-  sanitizeHtml(html).replace(/<img\b([^>]*)>/gi, (m, attrs) =>
+const sanitizeBody = (html, options) =>
+  sanitizeHtml(html || '', options).replace(/<img\b([^>]*)>/gi, (m, attrs) =>
     '<img' + attrs.replace(/\s(?:title|alt)=(["'])[^"']*\1/gi, '') + '>'
   );
 
 const Liveblog = ({ articleId, initialEntries = [] }) => {
+  const { isAllowed, allowMedia } = useCookieConsent();
+  const embedOptions = { allowMedia: isAllowed('media') };
   const [entries, setEntries] = useState(initialEntries);
   const seenRef = useRef(new Set(initialEntries.map((e) => e.id)));
 
@@ -69,7 +72,7 @@ const Liveblog = ({ articleId, initialEntries = [] }) => {
     .sort((a, b) => new Date(b.timestamp || b.published_at || 0) - new Date(a.timestamp || a.published_at || 0));
 
   return (
-    <section className="liveblog" data-testid="liveblog">
+    <section className="liveblog" data-testid="liveblog" onClick={(e) => { if (e.target.closest('[data-allow-media]')) allowMedia(); }}>
       <div className="flex items-center gap-3 mb-6">
         <span className="liveblog-badge" aria-label="Live">
           <span className="liveblog-dot" />
@@ -98,7 +101,7 @@ const Liveblog = ({ articleId, initialEntries = [] }) => {
               {entry.body && (
                 <div
                   className="liveblog-body news-body"
-                  dangerouslySetInnerHTML={{ __html: sanitizeBody(entry.body) }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeBody(entry.body, embedOptions) }}
                 />
               )}
               {(entry.images || []).map((img, i) => (
@@ -119,7 +122,7 @@ const Liveblog = ({ articleId, initialEntries = [] }) => {
                     <div
                       key={`v-${i}`}
                       className="liveblog-video-embed"
-                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(v.embed_html) }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(v.embed_html, embedOptions) }}
                     />
                   );
                 }

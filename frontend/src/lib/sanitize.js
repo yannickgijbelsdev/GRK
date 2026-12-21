@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify';
+import { blockEmbeds } from './embeds';
 
 /**
  * HTML coming from the Clara API (article bodies, liveblog entries, video
@@ -58,10 +59,12 @@ const CONFIG = {
   FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select', 'object', 'embed'],
 };
 
-export const sanitizeHtml = (html = '') => {
+/** `allowMedia`: false replaces third-party embeds by a consent notice. */
+export const sanitizeHtml = (html = '', { allowMedia = false } = {}) => {
   if (!html || typeof html !== 'string') return '';
   installHooks();
-  return DOMPurify.sanitize(html, CONFIG);
+  const clean = DOMPurify.sanitize(html, CONFIG);
+  return allowMedia ? clean : blockEmbeds(clean);
 };
 
 /** Returns the URL only when it is an absolute http(s) URL, otherwise ''. */

@@ -859,6 +859,12 @@ html { scroll-behavior: smooth; }
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
 }
+/* Not in the home header: there a hand or fingertips reaching the edge of
+   the PNG faded into the blue background. */
+.hero-stage .presenter-stack--inside .presenter-stack-img {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 /* Duo/trio overlap at the shoulders. The cutouts are square with the
    subject in the middle ~40% of the width; placing each next presenter
    ~0.34 × image width further makes the shoulders overlap. */
@@ -976,4 +982,40 @@ html { scroll-behavior: smooth; }
       translateX(min(0px, (100cqw - var(--ph)) / 2))
       translateY(var(--hero-shift));
   }
+}
+
+/* Notice in place of a third-party embed until external media are allowed. */
+.embed-consent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 240px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #062a4a;
+  color: #fff;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.embed-consent--fill { position: absolute; inset: 0; min-height: 0; overflow: auto; }
+.embed-consent p { margin: 0; max-width: 30rem; }
+.embed-consent button {
+  padding: 10px 20px;
+  border-radius: 9999px;
+  background: #fff;
+  color: #062a4a;
+  font-weight: 700;
+}
+.embed-consent button:hover { background: #d8e4f0; }
+.embed-consent a,
+.embed-consent a:hover { color: #fff; font-size: 0.875rem; text-decoration: underline; }
+@media (max-width: 640px) {
+  .embed-consent { gap: 8px; padding: 12px; font-size: 0.8rem; line-height: 1.35; }
+  .embed-consent button { padding: 8px 16px; }
+  .embed-consent a { font-size: 0.8rem; }
 }

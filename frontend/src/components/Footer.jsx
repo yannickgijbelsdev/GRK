@@ -90,14 +90,14 @@ const Footer = () => {
             <span>&copy; {new Date().getFullYear()} GRK</span>
             <Link to="/voorwaarden" className="hover:text-white transition-colors">Algemene voorwaarden</Link>
             <Link to="/privacy" className="hover:text-white transition-colors">Privacybeleid</Link>
-            <Link to="/cookies" className="hover:text-white transition-colors">Cookies</Link>
+            <Link to="/cookies" className="hover:text-white transition-colors">Cookiebeleid</Link>
             <button
               type="button"
               onClick={openPreferences}
               data-testid="footer-cookie-prefs-btn"
               className="hover:text-white transition-colors"
             >
-              Cookie-voorkeuren
+              Cookievoorkeuren
             </button>
           </div>
           <div className="flex items-center gap-6">
