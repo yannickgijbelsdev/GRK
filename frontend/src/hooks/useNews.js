@@ -163,48 +163,45 @@ export const ARTICLE_CATEGORIES = [
 export const useNewsArticle = (idOrSlug) => {
   // Detect: UUID → fetch directly. Anything else → slug, must resolve against the list.
   const isUuid = !!idOrSlug && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
-  const initial = isUuid && detailCache.has(idOrSlug) ? detailCache.get(idOrSlug) : null;
-  const [article, setArticle] = useState(initial);
-  const [loading, setLoading] = useState(!initial);
-  const [notFound, setNotFound] = useState(false);
+  const cached = isUuid && detailCache.has(idOrSlug) ? detailCache.get(idOrSlug) : null;
+  // Remember which URL parameter the loaded article belongs to. When the
+  // parameter changes (clicking another article in "Meer uit …"), the previous
+  // article must not be returned for the new URL: the detail page would then
+  // "canonicalize" the new URL back to the old article, and the two pages keep
+  // redirecting to each other.
+  const [result, setResult] = useState(() => ({ key: idOrSlug, article: cached, notFound: false }));
+  const current = result.key === idOrSlug;
+  const article = current ? result.article : cached;
+  const notFound = current ? result.notFound : false;
+  const loading = !article && !notFound;
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setNotFound(false);
 
     const resolve = async () => {
       if (!idOrSlug) return null;
       if (isUuid) return fetchOne(idOrSlug);
-      // Slug path — try all categories until we find a match.
+      // Slug path — look in every category, exact matches first.
       const candidates = await Promise.all(ARTICLE_CATEGORIES.map((c) => fetchList(c)));
+      const all = candidates.flatMap((list) => list || []);
       const slug = slugify(idOrSlug);
-      for (const list of candidates) {
-        // Exact match on Clara's own slug, or on the slug of the title.
-        let found = (list || []).find((a) => a.slug === idOrSlug || slugify(a.title) === slug);
-        // Legacy fallback: URLs generated when we still capped slugs at 80
-        // chars stripped-past the trailing "-". Match by prefix so bookmarks
-        // from the old scheme keep working.
-        if (!found) {
-          found = (list || []).find((a) => {
-            const s = slugify(a.title);
-            return s && slug && (s.startsWith(slug) || slug.startsWith(s));
-          });
-        }
-        if (found) return fetchOne(found.id);
+      // Exact match on Clara's own slug, or on the slug of the title.
+      let found = all.find((a) => a.slug === idOrSlug || slugify(a.title) === slug);
+      // Legacy fallback: URLs generated when we still capped slugs at 80
+      // chars stripped-past the trailing "-". Match by prefix so bookmarks
+      // from the old scheme keep working.
+      if (!found) {
+        found = all.find((a) => {
+          const s = slugify(a.title);
+          return s && slug && (s.startsWith(slug) || slug.startsWith(s));
+        });
       }
-      return null;
+      return found ? fetchOne(found.id) : null;
     };
 
     resolve().then((data) => {
       if (cancelled) return;
-      if (!data) {
-        setNotFound(true);
-        setArticle(null);
-      } else {
-        setArticle(data);
-      }
-      setLoading(false);
+      setResult({ key: idOrSlug, article: data || null, notFound: !data });
     });
     return () => { cancelled = true; };
   }, [idOrSlug, isUuid]);
