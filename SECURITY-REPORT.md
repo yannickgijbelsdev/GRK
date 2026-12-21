@@ -3,14 +3,16 @@
 **Repository:** `yannickgijbelsdev/GRK` (publiek) – gescand op commit `8bfeecadf1b37da241480260a1ea7a1b9532c893`
 **Branch met fixes:** `security/pentest-2026-12-19-0338`
 
+**Update 22-12-2026 00:38 (incrementele run):** `main` (nu commit `df1ca7946be6626f74fbb5bb6a52546e95eddbb0`) is in deze branch gemerged (gewone merge, geen rebase). Nieuw op `main` sinds de vorige run: 8 commits van 21-12-2026 (nieuw privacy- en cookiebeleid, cookiebanner met enkel nog de categorie "Externe media", embeds pas laden na toestemming, oudere artikels en gedeelde links terugvinden, doorsturen van `/api/share/…` naar het artikel). Alles nagelezen. **Nieuw: bevinding 9 (Laag, opgelost) en bevinding 10 (Info).** De rest van de nieuwe code is in orde (zie "Gecontroleerd en in orde – update 22-12").
+
 ## Samenvatting
 | Ernst | Aantal | Opgelost in deze branch |
 |---|---|---|
 | Kritiek | 1 | 0 (rotatie nodig, ligt bij jou) |
 | Hoog | 0 | 0 |
 | Middel | 0 | 0 |
-| Laag | 4 | 1 |
-| Info | 3 | 0 |
+| Laag | 5 | 2 |
+| Info | 4 | 0 |
 
 De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de open endpoints, de CORS-wildcard, de regex-injectie in de meta-tags en de XSS-risico's al aangepakt. Ik heb dat opnieuw nagelezen en bevestigd (zie "Gecontroleerd en in orde" onderaan). Het grote probleem is één API-key die nog altijd in de publieke Git-geschiedenis staat.
 
@@ -60,6 +62,24 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 - **Bestand:** `frontend/package.json` (CRA-standaard `GENERATE_SOURCEMAP=true`)
 - **Wat is het?** De build bevat `.map`-bestanden, waardoor de leesbare broncode online staat. Omdat de repo toch publiek is, is dat geen extra risico. Wil je ze weg, zet dan `GENERATE_SOURCEMAP=false` in de build-omgeving.
 
+### 9. [Laag] Slug met een newline op het einde laat de share-route crashen (500) – OPGELOST (run 22-12)
+- **Bestand:** `backend/server.py` regel 158 (`SLUG_RE`), gebruikt in regel 223 (`share_article`) en regel 267 (`_render_share_html`); de nieuwe opzoeking van oudere artikels staat in regel 289–293.
+- **Wat is het risico?** `SLUG_RE` eindigde op `$`. In Python laat `$` één newline op het einde toe, dus een slug als `foo` + newline (in de URL `%0A`) werd als geldig gezien. Sinds de nieuwe code van 21-12 gaat zo'n slug, als hij niet in de 50 nieuwste artikels staat, rechtstreeks in de URL naar Clara (`/api/news/articles/<slug>`). httpx weigert die URL met `InvalidURL`, en die fout wordt niet opgevangen (alleen `httpx.HTTPError`). Gevolg: een 500-fout op `/api/share/<categorie>/<slug>` en op de routes zonder `/api` (`/nieuws/<slug>` enz.). Daarnaast kwam dezelfde slug in het nieuwe redirect-scriptje `location.replace("…")` terecht; een newline daarin breekt het script (geen code-injectie, want aanhalingstekens en `<` worden door de regex nog altijd geweigerd).
+- **Hoe zou een aanvaller dit gebruiken (concept):** geen datalek of code-uitvoering. Wel kan iemand met veel van zulke verzoeken foutmeldingen en stacktraces in de serverlogs genereren (ruis in de logs, monitoring die alarm slaat). De bezoeker ziet alleen "Internal Server Error", geen interne details.
+- **Fix (toegepast):** `$` vervangen door `\Z` in `SLUG_RE`, zodat de slug echt tot het einde gecontroleerd wordt. Voor gewone slugs verandert er niets. Getest met de FastAPI TestClient: vóór de fix gaf `/api/share/nieuws/foo%0A` en `/nieuws/foo%0A` een 500, na de fix 200 (gewone SPA-pagina); een bestaand artikel geeft nog altijd 200 met het redirect-scriptje, een onbekende categorie nog altijd 404.
+
+### 10. [Info] Artikel-HTML wordt na DOMPurify nog een keer geparsed (`blockEmbeds`)
+- **Bestand:** `frontend/src/lib/sanitize.js` regel 63–68, `frontend/src/lib/embeds.js` regel 42–67.
+- **Wat is het?** Zolang een bezoeker externe media niet toestaat, wordt de al opgeschoonde HTML opnieuw ingelezen met `DOMParser` en weer naar tekst omgezet om iframes te vervangen door een toestemmingsmelding. Elke extra "parse → tekst → parse"-ronde ná de sanitizer is in theorie een opening voor zogenaamde mutation-XSS (HTML die na het opnieuw inlezen anders uitvalt dan DOMPurify zag). Met de huidige DOMPurify-config (geen `style`, `form`, `svg`-trucs worden standaard al opgevangen) en moderne browsers heb ik geen concreet misbruik gevonden. Het `DOMParser`-document zelf is inert (er laadt of draait niets).
+- **Aanbeveling:** de iframes vervangen binnen DOMPurify zelf (bv. in de bestaande `uponSanitizeElement`-hook) of `blockEmbeds` laten werken vóór `DOMPurify.sanitize`, zodat DOMPurify altijd de laatste stap is. Niet toegepast: het werkt vandaag correct en de wijziging raakt de nieuwe toestemmingslogica.
+
+### Gecontroleerd en in orde – update 22-12
+- **`/api/share/{kind}/{slug}` met redirect-script:** `kind` wordt eerst tegen `CATEGORY_TO_PATH` gecontroleerd (anders 404), de slug tegen `SLUG_RE` (na fix 9 volledig). Het pad in het script bevat dus alleen letters, cijfers, `_` en `-`: geen open redirect naar een ander domein en geen script-injectie. De `Cache-Control` van de onderliggende pagina blijft behouden.
+- **Oudere artikels bij Clara opvragen (backend en frontend):** de slug kan geen `/`, `.` of `?` bevatten (backend) en wordt met `encodeURIComponent` doorgegeven (frontend), dus geen path-injectie of SSRF naar andere Clara-endpoints. Er wordt alleen een artikel met `main_site_slug == "grk"` aanvaard. De frontend vraagt maximaal 20 pagina's van 100 artikels per categorie op; dat is begrensd.
+- **Cookie-toestemming:** externe embeds (YouTube, Vimeo, Spotify, …) worden pas geladen na toestemming, zowel in artikels, liveblogs als `ShowVideo`. De toestemming vervalt na 6 maanden en wordt alleen bij een echte keuze opnieuw opgeslagen. Weigeren en toestaan zien er gelijkwaardig uit. Geen nieuwe `dangerouslySetInnerHTML` zonder sanitizer.
+- **Juridische pagina's:** externe links in `TextLink` krijgen `rel="noopener noreferrer"`. Alle teksten zijn vaste JSX, geen invoer van buitenaf.
+- **`ScrollToTop` met `#hash`:** gebruikt `document.getElementById` met de hash, geen selector-injectie of code-uitvoering.
+
 ### Gecontroleerd en in orde
 - CORS: expliciete origins, `*` wordt gefilterd, `allow_credentials=False`.
 - API-docs standaard uit. Het diagnostics-endpoint zit achter een token met `hmac.compare_digest` en geeft 404 zonder token.
@@ -68,6 +88,11 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 - Frontend: alle `dangerouslySetInnerHTML` gaat via DOMPurify (iframes alleen van toegelaten hosts, `rel=noopener` op `_blank`-links), URL's via `safeHttpUrl`, de `postMessage`-handler controleert de origin.
 - `prerender.js`: slugs worden genormaliseerd (geen path traversal bij het wegschrijven) en meta-waarden worden ge-escaped.
 - Geen `.env`-bestanden ooit gecommit (alleen `.env.example`). Geen Dockerfiles of GitHub Actions in de repo.
+
+## Build- en testresultaten – update 22-12-2026 (na merge van main + fix 9)
+- **Backend:** nieuwe venv, `pip install -r backend/requirements.txt` in orde. Smoke-test met FastAPI TestClient en een nagebootste Clara (geen verzoeken naar productie): bestaand artikel → 200 met redirect, onbekende slug → 200 (SPA), slug met newline → 200 (vóór de fix 500), onbekende categorie → 404.
+- **pip-audit:** alleen de bekende starlette-meldingen (bevinding 3), niets nieuws.
+- **Frontend:** `yarn install --frozen-lockfile` en `yarn build` geslaagd. De prerender-stap in de build kon Clara niet bereiken vanuit de testomgeving (netwerk afgeschermd) en schreef 0 snapshots; dat is verwacht en heeft niets met de wijzigingen te maken. `yarn audit`: zelfde aantallen als vorige run (bevinding 4, enkel build-tooling).
 
 ## Build- en testresultaten (na de fix)
 - **Backend:** nieuwe venv met Python 3.13, `pip install -r backend/requirements.txt` in orde, `pip check` meldt geen conflicten, `python -m py_compile backend/server.py` in orde, de import van `server` lukt. Smoke-test met FastAPI TestClient (zonder DB): `/api/health` → 200 met security-headers, onbekende share-categorie → 404, diagnostics zonder token → 404, relay (uit) → 404, en `_inject_meta` escapet HTML correct.
@@ -81,6 +106,7 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 4. Aanbeveling: op termijn CRA vervangen door Vite (bevinding 4).
 5. Aanbeveling: nginx-security-headers en een CSP live controleren en activeren (bevinding 5).
 6. De dependency-update (`motor`/`pymongo`/`python-dotenv`) testen tegen de echte MongoDB vóór de deploy.
+7. Aanbeveling: `blockEmbeds` binnen DOMPurify laten gebeuren (bevinding 10).
 
 ---
 ⚠️ Niet mergen of deployen zonder akkoord van Yannick.
