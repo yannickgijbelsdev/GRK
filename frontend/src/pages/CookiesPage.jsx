@@ -1,115 +1,149 @@
 import React from 'react';
-import PageHeader from '../components/PageHeader';
 import SEO from '../components/SEO';
+import LegalPage, { Bullets, FactList, Strong, TextLink } from '../components/LegalPage';
 import { useCookieConsent } from '../context/CookieConsentContext';
 
-const Section = ({ title, children }) => (
-  <section className="mb-10">
-    <h2 className="text-[#062a4a] text-2xl md:text-3xl font-bold mb-4">{title}</h2>
-    <div className="text-[#062a4a]/80 text-base leading-relaxed space-y-3">{children}</div>
-  </section>
-);
+const BTN = 'inline-flex items-center px-6 py-3 rounded-full font-semibold transition-colors';
 
-const Row = ({ name, purpose, retention, type }) => (
-  <tr className="border-b border-[#e1e8f0] last:border-0">
-    <td className="py-3 pr-4 align-top text-[#062a4a] font-semibold">{name}</td>
-    <td className="py-3 pr-4 align-top text-[#062a4a]/80 text-sm">{purpose}</td>
-    <td className="py-3 pr-4 align-top text-[#062a4a]/80 text-sm whitespace-nowrap">{retention}</td>
-    <td className="py-3 align-top text-[#062a4a] text-sm font-semibold whitespace-nowrap">{type}</td>
-  </tr>
-);
-
-const CookiesPage = () => {
-  const { openPreferences } = useCookieConsent();
+const ConsentStatus = () => {
+  const { consent, openPreferences, rejectAll } = useCookieConsent();
+  let status = 'Je hebt nog geen keuze gemaakt. Externe media blijven uit tot je ze toestaat.';
+  if (consent) {
+    status = consent.media
+      ? 'Je hebt externe media toegestaan.'
+      : 'Je hebt externe media geweigerd. Alleen noodzakelijke opslag is actief.';
+  }
   return (
-    <>
-      <SEO title="Cookies" description="Welke cookies bewaren wij op GRK en waarom — en hoe je jouw voorkeuren aanpast." url="https://grk.fm/cookies" />
-      <PageHeader title="Cookies op GRK" subtitle="Welke cookies bewaren we, en waarom?" />
-      <section className="py-12 md:py-16 page-pad-bottom">
-        <div className="max-w-3xl mx-auto px-6 lg:px-10">
-          <Section title="Wat is een cookie?">
-            <p>Een cookie is een klein tekstbestand dat tijdens jouw bezoek aan onze site in je browser wordt opgeslagen. Wij gebruiken cookies en vergelijkbare technieken (zoals <code className="bg-[#eef3f8] px-1.5 py-0.5 rounded">localStorage</code>) om de site te laten werken, om je voorkeuren te onthouden en om de site stap voor stap te verbeteren.</p>
-          </Section>
-
-          <Section title="Welke categorieën gebruiken we?">
-            <ul className="list-disc pl-5 space-y-2">
-              <li><strong className="text-[#062a4a]">Noodzakelijk</strong> &mdash; altijd actief. Zonder deze cookies werkt de site niet (bv. de cookie-instelling zelf, de status van de audio-player).</li>
-              <li><strong className="text-[#062a4a]">Functioneel</strong> &mdash; onthoudt extra voorkeuren zoals bv. audio-volume.</li>
-              <li><strong className="text-[#062a4a]">Analytisch</strong> &mdash; volledig anoniem. Geeft ons inzicht in welke pagina&apos;s populair zijn zodat we de site kunnen verbeteren.</li>
-              <li><strong className="text-[#062a4a]">Sociale media</strong> &mdash; alleen actief met jouw toestemming. Maakt embeds en deel-knoppen van Facebook, Instagram en Spotify mogelijk.</li>
-            </ul>
-          </Section>
-
-          <Section title="Welke cookies plaatsen wij precies?">
-            <div className="overflow-x-auto -mx-2">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b-2 border-[#062a4a]">
-                    <th className="py-3 pr-4 text-[#062a4a] text-sm">Naam</th>
-                    <th className="py-3 pr-4 text-[#062a4a] text-sm">Doel</th>
-                    <th className="py-3 pr-4 text-[#062a4a] text-sm">Bewaartijd</th>
-                    <th className="py-3 text-[#062a4a] text-sm">Categorie</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <Row name="grk-cookie-consent" purpose="Bewaart jouw cookie-voorkeuren zodat we de banner niet bij elk bezoek tonen." retention="1 jaar" type="Noodzakelijk" />
-                </tbody>
-              </table>
-            </div>
-            <p className="text-sm">Daarnaast gebruiken we de live-stream URL van onze radio-provider; deze plaatst zelf geen cookies in jouw browser.</p>
-          </Section>
-
-          <Section title="Lokale opslag (geen cookies)">
-            <p>Voor een aantal functies gebruiken we technische opslag in jouw browser (<code className="bg-[#eef3f8] px-1.5 py-0.5 rounded">localStorage</code>) in plaats van cookies. Deze gegevens worden niet naar onze server gestuurd en zijn enkel zichtbaar voor jouw eigen browser.</p>
-            <div className="overflow-x-auto -mx-2">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b-2 border-[#062a4a]">
-                    <th className="py-3 pr-4 text-[#062a4a] text-sm">Naam</th>
-                    <th className="py-3 pr-4 text-[#062a4a] text-sm">Doel</th>
-                    <th className="py-3 text-[#062a4a] text-sm">Bewaartijd</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b border-[#e1e8f0]">
-                    <td className="py-3 pr-4 align-top text-[#062a4a] font-semibold">grk-recent-tracks</td>
-                    <td className="py-3 pr-4 align-top text-[#062a4a]/80 text-sm">Houdt de laatste 3 dagen aan gedraaide nummers bij voor de Gedraaid pagina.</td>
-                    <td className="py-3 align-top text-[#062a4a]/80 text-sm whitespace-nowrap">3 dagen</td>
-                  </tr>
-                  <tr className="border-b border-[#e1e8f0]">
-                    <td className="py-3 pr-4 align-top text-[#062a4a] font-semibold">grk-cover-cache</td>
-                    <td className="py-3 pr-4 align-top text-[#062a4a]/80 text-sm">Cachet album-art URLs zodat covers sneller laden en we de externe API minder belasten.</td>
-                    <td className="py-3 align-top text-[#062a4a]/80 text-sm whitespace-nowrap">Tot het wissen van je browserdata</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3 pr-4 align-top text-[#062a4a] font-semibold">grk-app-promo-dismissed</td>
-                    <td className="py-3 pr-4 align-top text-[#062a4a]/80 text-sm">Onthoudt dat je de &quot;Download de app&quot;-banner gesloten hebt.</td>
-                    <td className="py-3 align-top text-[#062a4a]/80 text-sm whitespace-nowrap">Tot het wissen van je browserdata</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="text-sm">Je kunt deze gegevens op elk moment wissen via de instellingen van jouw browser.</p>
-          </Section>
-
-          <Section title="Jouw voorkeuren wijzigen">
-            <p>Je kunt op elk moment je toestemming aanpassen of intrekken.</p>
-            <button
-              onClick={openPreferences}
-              data-testid="open-cookie-prefs-btn"
-              className="mt-2 inline-flex items-center px-6 py-3 rounded-full bg-[#062a4a] text-white font-semibold hover:bg-[#0a3a6b] transition-colors"
-            >
-              Cookie-voorkeuren openen
-            </button>
-          </Section>
-
-          <Section title="Vragen?">
-            <p>Heb je vragen over hoe we met je gegevens omgaan? Stuur ons gerust een mail op <a href="mailto:info@grk.fm" className="underline font-semibold text-[#062a4a]">info@grk.fm</a>. Lees ook ons <a className="underline font-semibold text-[#062a4a]" href="/privacy">privacybeleid</a>.</p>
-          </Section>
-        </div>
-      </section>
-    </>
+    <div className="rounded-2xl bg-[#eef3f8] p-6 mb-12" data-testid="cookie-status">
+      <h2 className="text-[#062a4a] font-bold text-lg mb-1">Jouw keuze nu</h2>
+      <p className="text-[#062a4a]/80 mb-4" aria-live="polite">{status}</p>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={openPreferences} data-testid="open-cookie-prefs-btn" className={`${BTN} bg-[#062a4a] text-white hover:bg-[#0a3a6b]`}>
+          Cookievoorkeuren openen
+        </button>
+        {consent?.media && (
+          <button type="button" onClick={rejectAll} data-testid="withdraw-consent-btn" className={`${BTN} border-2 border-[#062a4a] text-[#062a4a] hover:bg-[#062a4a] hover:text-white`}>
+            Toestemming intrekken
+          </button>
+        )}
+      </div>
+    </div>
   );
 };
+
+const STORAGE = [
+  {
+    name: 'grk-cookie-consent',
+    rows: [
+      ['Doel', 'Onthoudt je cookiekeuze, zodat we die niet bij elk bezoek opnieuw vragen.'],
+      ['Bewaartijd', '6 maanden. Daarna vragen we je keuze opnieuw.'],
+    ],
+  },
+  {
+    name: 'grk-radio-volume',
+    rows: [
+      ['Doel', 'Onthoudt het volume dat je in de radiospeler instelt.'],
+      ['Bewaartijd', 'Tot je je browsergegevens wist.'],
+    ],
+  },
+  {
+    name: 'grk-recent-tracks',
+    rows: [
+      ['Doel', 'De nummers die GRK onlangs draaide, voor de lijst met vorige tracks. Dit is niet jouw persoonlijke luistergeschiedenis.'],
+      ['Bewaartijd', 'Maximaal 28 dagen per nummer.'],
+    ],
+  },
+  {
+    name: 'grk-cover-cache-v2',
+    rows: [
+      ['Doel', 'Onthoudt waar de albumhoezen staan, zodat ze sneller laden en we ze niet telkens opnieuw opzoeken.'],
+      ['Bewaartijd', 'Tot je je browsergegevens wist.'],
+    ],
+  },
+  {
+    name: 'grk-presenter-slots-v1',
+    rows: [
+      ['Doel', 'Onthoudt welke presentatorfoto’s bij het programma horen, zodat ze meteen verschijnen.'],
+      ['Bewaartijd', 'Wordt 30 minuten gebruikt en daarna vervangen bij een volgend bezoek.'],
+    ],
+  },
+];
+
+const SECTIONS = [
+  {
+    id: 'wat',
+    title: 'Wat zijn cookies en lokale opslag?',
+    body: (
+      <>
+        <p>Een cookie is een klein tekstbestand dat een website in je browser bewaart. Lokale opslag (<em>localStorage</em>) doet iets gelijkaardigs, maar wordt niet automatisch naar een server meegestuurd.</p>
+        <p>De code van grk.fm plaatst zelf <Strong>geen cookies</Strong>. We gebruiken wel lokale opslag. Voor beide gelden dezelfde regels, dus we behandelen ze hier samen.</p>
+      </>
+    ),
+  },
+  {
+    id: 'noodzakelijk',
+    title: 'Noodzakelijke opslag',
+    body: (
+      <>
+        <p>Deze gegevens zijn nodig voor de radiospeler en om je cookiekeuze te onthouden. Daarvoor is geen toestemming nodig. Ze staan alleen in jouw browser: GRK leest ze niet uit op een server en gebruikt ze niet om je te volgen.</p>
+        <FactList items={STORAGE} />
+      </>
+    ),
+  },
+  {
+    id: 'externe-media',
+    title: 'Externe media, alleen met toestemming',
+    body: (
+      <>
+        <p>In sommige artikels en programma’s staat een video, audiofragment of bericht van een ander platform. Zodra zo’n onderdeel laadt, ontvangt dat platform je IP-adres en browsergegevens. Het kan ook eigen cookies plaatsen, bijvoorbeeld voor statistieken of advertenties.</p>
+        <p>Daarom laden we die onderdelen pas als je externe media toestaat. Tot dan zie je op die plaats een melding. De rest van de site en de livestream van de radio werken gewoon.</p>
+        <p>Welke cookies een platform plaatst en hoe lang ze blijven staan, bepaalt het platform zelf. Je leest het in hun beleid:</p>
+        <Bullets>
+          <li><TextLink href="https://policies.google.com/technologies/cookies?hl=nl">YouTube (Google)</TextLink></li>
+          <li><TextLink href="https://vimeo.com/cookie_policy">Vimeo</TextLink></li>
+          <li><TextLink href="https://www.spotify.com/be-nl/legal/cookies-policy/">Spotify</TextLink></li>
+          <li><TextLink href="https://soundcloud.com/pages/cookies">SoundCloud</TextLink></li>
+          <li><TextLink href="https://www.facebook.com/privacy/policies/cookies/">Facebook en Instagram (Meta)</TextLink></li>
+          <li><TextLink href="https://help.x.com/en/rules-and-policies/x-cookies">X</TextLink></li>
+          <li><TextLink href="https://www.tiktok.com/legal/page/global/cookie-policy/en">TikTok</TextLink></li>
+        </Bullets>
+      </>
+    ),
+  },
+  {
+    id: 'niet',
+    title: 'Wat we niet gebruiken',
+    body: <p>Op grk.fm staan geen advertentiecookies, geen trackingpixels en geen bezoekersstatistieken zoals Google Analytics. Willen we dat ooit veranderen, dan passen we eerst deze pagina aan en vragen we je toestemming.</p>,
+  },
+  {
+    id: 'wijzigen',
+    title: 'Je keuze wijzigen of alles wissen',
+    body: (
+      <>
+        <p>Je kunt je toestemming altijd intrekken, bovenaan deze pagina of via “Cookievoorkeuren” onderaan elke pagina. Externe media worden dan meteen niet meer geladen.</p>
+        <p>Cookies die een extern platform al geplaatst heeft, kunnen wij niet verwijderen. Dat doe je in je browser, bij de instellingen voor privacy of sitegegevens. Daar kun je ook de lokale opslag van grk.fm wissen. Je volume en je cookiekeuze zijn dan ook weg.</p>
+      </>
+    ),
+  },
+  {
+    id: 'vragen',
+    title: 'Vragen',
+    body: <p>Mail ons op <TextLink href="mailto:info@grk.fm">info@grk.fm</TextLink>. In ons <TextLink to="/privacy">privacybeleid</TextLink> lees je wie we zijn, welke gegevens we verwerken en welke rechten je hebt.</p>,
+  },
+];
+
+const CookiesPage = () => (
+  <>
+    <SEO title="Cookiebeleid" description="Wat grk.fm in je browser bewaart, waarom, hoe lang, en hoe je je keuze aanpast." url="https://grk.fm/cookies" />
+    <LegalPage
+      title="Cookiebeleid"
+      subtitle="Wat we in je browser bewaren, waarom en hoe lang."
+      version="Versie 2.0, 21 december 2026"
+      sections={SECTIONS}
+    >
+      <ConsentStatus />
+    </LegalPage>
+  </>
+);
 
 export default CookiesPage;

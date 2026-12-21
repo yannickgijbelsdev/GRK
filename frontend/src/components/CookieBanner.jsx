@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useCookieConsent, DEFAULT_PREFS } from '../context/CookieConsentContext';
 
-const Toggle = ({ checked, onChange, disabled }) => (
+const Toggle = ({ checked, onChange, disabled, label }) => (
   <button
     type="button"
     role="switch"
     aria-checked={checked}
+    aria-label={label}
     disabled={disabled}
     onClick={() => !disabled && onChange(!checked)}
     className={`relative w-11 h-6 rounded-full transition-colors flex-shrink-0 ${disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} ${checked ? 'bg-[#2a5d99]' : 'bg-[#cbd6e3]'}`}
@@ -16,10 +17,8 @@ const Toggle = ({ checked, onChange, disabled }) => (
 );
 
 const categories = [
-  { key: 'necessary', label: 'Noodzakelijk', desc: 'Vereist om de site te laten werken (sessie, cookie-voorkeuren, audio-player status).' },
-  { key: 'functional', label: 'Functioneel', desc: 'Onthoudt extra voorkeuren (bv. audio-volume).' },
-  { key: 'analytical', label: 'Analytisch', desc: 'Anonieme bezoekstatistieken zodat we de site kunnen verbeteren.' },
-  { key: 'social', label: 'Sociale media', desc: 'Embeds en deel-knoppen van Facebook, Instagram, Spotify e.d.' },
+  { key: 'necessary', label: 'Noodzakelijk', desc: 'Onthoudt je cookiekeuze en wat de radiospeler nodig heeft, zoals je volume.' },
+  { key: 'media', label: 'Externe media', desc: 'Video’s, audio en berichten van onder meer YouTube, Vimeo, Spotify en Facebook. Die platformen ontvangen je IP-adres en kunnen cookies plaatsen.' },
 ];
 
 const CookieBanner = () => {
@@ -44,22 +43,22 @@ const CookieBanner = () => {
             <div className="flex-1">
               <h3 className="text-[#062a4a] font-bold text-lg mb-1">Cookies op GRK</h3>
               <p className="text-[#4a4a4a] text-sm leading-relaxed">
-                GRK gebruikt functionele en analytische cookies voor websiteoptimalisatie en metingen. Voor sociale media cookies vragen we eerst je toestemming.{' '}
+                GRK (Genker Radio Kontakt vzw) bewaart alleen wat nodig is voor de site en de radiospeler. Mogen we ook video&apos;s en berichten van platformen zoals YouTube en Vimeo laden? Zij kunnen dan cookies plaatsen. Weiger je, dan zie je daar een melding in de plaats. Je kunt je keuze altijd wijzigen via &quot;Cookievoorkeuren&quot; onderaan de site.{' '}
                 <Link to="/cookies" className="font-semibold underline text-[#062a4a]">Meer informatie</Link>
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
               <button data-testid="cookie-options-btn" onClick={() => setOptionsOpen(true)} className="px-5 py-3 rounded-full text-[#062a4a] font-semibold hover:bg-[#d8e4f0] transition-colors">Meer opties</button>
-              <button data-testid="cookie-reject-btn" onClick={rejectAll} className="px-6 py-3 rounded-full border-2 border-[#062a4a] text-[#062a4a] font-semibold hover:bg-[#062a4a] hover:text-white transition-colors">Weiger alles</button>
-              <button data-testid="cookie-accept-btn" onClick={acceptAll} className="px-6 py-3 rounded-full bg-[#062a4a] text-white font-semibold hover:bg-[#0a3a6b] transition-colors">Accepteer alles</button>
+              <button data-testid="cookie-reject-btn" onClick={rejectAll} className="px-6 py-3 rounded-full bg-[#062a4a] text-white font-semibold hover:bg-[#0a3a6b] transition-colors">Weigeren</button>
+              <button data-testid="cookie-accept-btn" onClick={acceptAll} className="px-6 py-3 rounded-full bg-[#062a4a] text-white font-semibold hover:bg-[#0a3a6b] transition-colors">Toestaan</button>
             </div>
           </div>
         ) : (
           <div className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div>
-                <h3 className="text-[#062a4a] font-bold text-lg">Cookie-voorkeuren</h3>
-                <p className="text-[#4a4a4a] text-sm">Bepaal zelf welke cookies wij mogen plaatsen.</p>
+                <h3 className="text-[#062a4a] font-bold text-lg">Cookievoorkeuren</h3>
+                <p className="text-[#4a4a4a] text-sm">Kies zelf wat er mag laden.</p>
               </div>
               <Link to="/cookies" className="text-sm font-semibold underline text-[#062a4a]">Lees ons cookiebeleid</Link>
             </div>
@@ -71,6 +70,7 @@ const CookieBanner = () => {
                     <p className="text-[#4a4a4a] text-sm mt-0.5">{c.desc}</p>
                   </div>
                   <Toggle
+                    label={c.label}
                     checked={c.key === 'necessary' ? true : !!local[c.key]}
                     disabled={c.key === 'necessary'}
                     onChange={(v) => setLocal((p) => ({ ...p, [c.key]: v }))}
@@ -80,7 +80,7 @@ const CookieBanner = () => {
             </ul>
             <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
               <button data-testid="cookie-back-btn" onClick={() => setOptionsOpen(false)} className="px-5 py-3 rounded-full text-[#062a4a] font-semibold hover:bg-[#d8e4f0] transition-colors">Terug</button>
-              <button data-testid="cookie-reject-btn-2" onClick={rejectAll} className="px-6 py-3 rounded-full border-2 border-[#062a4a] text-[#062a4a] font-semibold hover:bg-[#062a4a] hover:text-white transition-colors">Weiger alles</button>
+              <button data-testid="cookie-reject-btn-2" onClick={rejectAll} className="px-6 py-3 rounded-full bg-[#062a4a] text-white font-semibold hover:bg-[#0a3a6b] transition-colors">Weigeren</button>
               <button data-testid="cookie-save-btn" onClick={() => savePreferences(local)} className="px-6 py-3 rounded-full bg-[#062a4a] text-white font-semibold hover:bg-[#0a3a6b] transition-colors">Voorkeuren opslaan</button>
             </div>
           </div>
