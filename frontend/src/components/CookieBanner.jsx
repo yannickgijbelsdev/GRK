@@ -48,9 +48,9 @@ const CookieBanner = () => {
                 <Cookie size={28} />
               </span>
               <div>
-                <h2 id="cookie-title" className="text-[#062a4a] font-black text-xl md:text-2xl leading-tight tracking-tight mb-2">Mogen we video&apos;s van andere platformen tonen?</h2>
+                <h2 id="cookie-title" className="text-[#062a4a] font-black text-xl md:text-2xl leading-tight tracking-tight mb-2">Cookies op GRK</h2>
                 <p className="text-base leading-relaxed">
-                  YouTube, Vimeo en andere platformen kunnen dan cookies plaatsen. Weiger je, dan zie je een melding in de plaats. De radio werkt altijd. GRK (Genker Radio Kontakt vzw) bewaart zelf alleen wat de site nodig heeft. Je keuze wijzigen kan altijd onderaan de site.{' '}
+                  GRK (Genker Radio Kontakt vzw) bewaart alleen wat nodig is voor de site en de radiospeler. Met jouw toestemming tonen we ook video&apos;s en berichten van platformen zoals YouTube en Vimeo, die cookies kunnen plaatsen. Weiger je, dan zie je daar een melding. Je keuze wijzigen kan altijd onderaan de site.{' '}
                   <Link to="/cookies" className="font-semibold underline underline-offset-4 text-[#2a5d99]">Cookiebeleid</Link>
                 </p>
               </div>
