@@ -217,7 +217,15 @@ async def _list_category(category: str):
 
 @app.get("/api/share/{kind}/{slug}", response_class=HTMLResponse)
 async def share_article(kind: str, slug: str):
-    return await _render_share_html(kind, slug)
+    page = await _render_share_html(kind, slug)
+    # Scrapers read the meta tags; a person who opens the shared link is sent
+    # on to the article. `kind` is a known category here, but check the slug.
+    path = f"/{kind}/{slug}" if SLUG_RE.match(slug) else f"/{kind}"
+    redirect = f'<script>location.replace("{path}")</script>\n</head>'
+    return HTMLResponse(
+        page.body.decode("utf-8").replace("</head>", redirect, 1),
+        headers={"Cache-Control": page.headers["Cache-Control"]},
+    )
 
 
 # Same handler without the /api prefix so a reverse proxy can route bot traffic
