@@ -16,7 +16,7 @@ const PROCESSING = [
     name: 'Online naar de radio luisteren',
     rows: [
       ['Gegevens', 'IP-adres, browser of toestel en het tijdstip waarop je luistert.'],
-      ['Waarom', 'Om de livestream naar jou te sturen. De verbinding start pas als de radio begint te spelen.'],
+      ['Waarom', 'Om de livestream naar jou te sturen. De verbinding start pas als de radio begint te spelen. We zien hoeveel mensen er luisteren, niet wie.'],
       ['Rechtsgrond', 'Ons gerechtvaardigd belang om de livestream die je opvraagt te leveren.'],
       ['Bewaartijd', 'Niet langer dan nodig om de stream te leveren en te beveiligen.'],
     ],
@@ -33,8 +33,8 @@ const PROCESSING = [
   {
     name: 'Een plaat aanvragen',
     rows: [
-      ['Gegevens', 'Het nummer dat je kiest en wat je in het aanvraagformulier invult.'],
-      ['Waarom', 'Om je aanvraag te behandelen en in de uitzending te gebruiken. Wat je invult, kan dus op de radio te horen zijn.'],
+      ['Gegevens', 'Je naam, het nummer dat je kiest, voor wie en waarom je het aanvraagt, en je telefoonnummer als je dat invult.'],
+      ['Waarom', 'Om je aanvraag te behandelen en in de uitzending te gebruiken. Wat je invult, kan dus op de radio te horen zijn. Vertel alleen iets persoonlijks over iemand anders, zoals over ziekte, als die persoon dat goedvindt.'],
       ['Rechtsgrond', 'Je toestemming, die je geeft door het formulier te versturen.'],
       ['Bewaartijd', 'Niet langer dan nodig voor de uitzending of actie waarvoor je het instuurt.'],
     ],
@@ -63,6 +63,13 @@ const RECIPIENTS = [
     rows: [
       ['Rol', 'Levert de livestream van de radio.'],
       ['Ontvangt', 'Je IP-adres en technische gegevens wanneer je luistert.'],
+    ],
+  },
+  {
+    name: 'Hetzner',
+    rows: [
+      ['Rol', 'Bewaart de foto’s, audio en video’s van onze artikels, op servers in Duitsland.'],
+      ['Ontvangt', 'Je IP-adres en browsergegevens.'],
     ],
   },
   {

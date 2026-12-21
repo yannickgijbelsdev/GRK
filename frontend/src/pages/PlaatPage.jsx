@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PageHeader from '../components/PageHeader';
 import SEO from '../components/SEO';
+import { Link } from 'react-router-dom';
 import { Search, X, Loader2, CheckCircle2, Music2 } from 'lucide-react';
 
 const FORM_ID = '23192e9822f84e63937e2da1b4897df7';
@@ -258,7 +259,7 @@ const PlaatPage = () => {
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl text-sm">{error}</div>
               )}
               <p className="text-xs text-[#4a6480] leading-relaxed" data-testid="request-song-disclaimer">
-                Door dit formulier in te vullen stem je in met het gebruik ervan tijdens de uitzending van Levensloop Genk 2026.
+                Door dit formulier in te vullen stem je in met het gebruik ervan tijdens de uitzending van Levensloop Genk 2026. Lees in ons <Link to="/privacy#gegevens" className="underline font-semibold">privacybeleid</Link> wat we met je gegevens doen.
               </p>
               <button
                 type="submit"
