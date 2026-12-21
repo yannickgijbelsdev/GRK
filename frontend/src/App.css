@@ -859,6 +859,12 @@ html { scroll-behavior: smooth; }
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
 }
+/* Not in the home header: there a hand or fingertips reaching the edge of
+   the PNG faded into the blue background. */
+.hero-stage .presenter-stack--inside .presenter-stack-img {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 /* Duo/trio overlap at the shoulders. The cutouts are square with the
    subject in the middle ~40% of the width; placing each next presenter
    ~0.34 × image width further makes the shoulders overlap. */
