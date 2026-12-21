@@ -155,7 +155,7 @@ CATEGORY_TO_PATH = {
 }
 DEFAULT_OG_IMAGE = f"{SITE_URL}/assets/grk-logo-fallback.png"
 MAX_SLUG_LEN = 200
-SLUG_RE = re.compile(r"^[\w-]{1,200}$", re.UNICODE)
+SLUG_RE = re.compile(r"^[\w-]{1,200}\Z", re.UNICODE)
 
 # Small in-memory cache so a burst of scraper hits doesn't hammer Clara.
 _LIST_CACHE: dict = {}
