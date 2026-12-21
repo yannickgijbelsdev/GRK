@@ -63,6 +63,37 @@ const fetchOne = async (id) => {
   return p;
 };
 
+// The lists above hold only the newest articles. For an older one, ask Clara
+// for the slug itself; when Clara spells it differently (é → "" instead of
+// "e"), page through the older articles and compare titles.
+const OLDER_PAGE = 100;
+const MAX_OLDER_PAGES = 20;
+
+const findOlderArticle = async (param, slug, lists) => {
+  const direct = await fetchOne(param);
+  if (direct && direct.id && direct.main_site_slug === 'grk') return direct;
+
+  const search = async (category, first) => {
+    if (!first || first.length < DEFAULT_LIMIT) return null; // nothing older
+    for (let page = 0; page < MAX_OLDER_PAGES; page += 1) {
+      const offset = DEFAULT_LIMIT + page * OLDER_PAGE;
+      let items = [];
+      try {
+        const r = await fetch(`${API_BASE}/grk/${encodeURIComponent(category)}?limit=${OLDER_PAGE}&offset=${offset}`);
+        const data = r.ok ? await r.json() : null;
+        items = (data && data.items) || [];
+      } catch { /* offline: treated as not found */ }
+      const hit = items.find((a) => a.slug === param || slugify(a.title) === slug);
+      if (hit) return hit;
+      if (items.length < OLDER_PAGE) return null;
+    }
+    return null;
+  };
+  const hits = await Promise.all(ARTICLE_CATEGORIES.map((c, i) => search(c, lists[i])));
+  const hit = hits.find(Boolean);
+  return hit ? fetchOne(hit.id) : null;
+};
+
 // -------- Helpers --------
 export const extractFirstImage = (html) => {
   if (!html || typeof html !== 'string') return '';
@@ -196,7 +227,7 @@ export const useNewsArticle = (idOrSlug) => {
           return s && slug && (s.startsWith(slug) || slug.startsWith(s));
         });
       }
-      return found ? fetchOne(found.id) : null;
+      return found ? fetchOne(found.id) : findOlderArticle(idOrSlug, slug, candidates);
     };
 
     resolve().then((data) => {

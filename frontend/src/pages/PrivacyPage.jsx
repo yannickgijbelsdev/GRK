@@ -51,7 +51,7 @@ const RECIPIENTS = [
   { name: 'Hetzner', text: 'Bewaart de foto’s, audio en video’s van onze artikels op servers in Duitsland. Ontvangt je IP-adres en browsergegevens.' },
   { name: 'Apple (iTunes)', text: 'Levert de albumhoezen. Ontvangt je IP-adres en de titel van een nummer dat GRK draait of dat in een lijst staat.' },
   { name: 'Google Fonts en CDNFonts', text: 'Leveren de lettertypes. Ontvangen je IP-adres en browsergegevens.' },
-  { name: 'images.weserv.nl', text: 'Verkleint en toont foto’s, zoals die van onze presentatoren. Ontvangt je IP-adres en browsergegevens.' },
+  { name: 'images.weserv.nl en Unsplash', text: 'Leveren foto’s, zoals die van onze presentatoren en programma’s. Ontvangen je IP-adres en browsergegevens.' },
   { name: 'Videoplatformen en sociale media', text: 'YouTube, Vimeo, Spotify, SoundCloud, Facebook, Instagram, X en TikTok. Ontvangen je IP-adres, browsergegevens en eventuele cookies, maar alleen als je externe media toestaat.' },
 ];
 
@@ -171,7 +171,7 @@ const PrivacyPage = () => (
     <LegalPage
       title="Privacybeleid"
       subtitle="Welke gegevens we gebruiken, waarom, en wat je zelf kunt beslissen."
-      version="Versie 2.1, 21 december 2026"
+      version="Versie 2.2, 21 december 2026"
       lead="We volgen je niet, tonen geen gepersonaliseerde reclame en verkopen je gegevens niet. Video’s van andere platformen laden pas als jij dat toestaat."
       sections={SECTIONS}
     />

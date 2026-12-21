@@ -278,6 +278,11 @@ async def _render_share_html(kind: str, slug: str):
             None,
         )
     if not article:
+        # Older than the newest 50: Clara also accepts the slug itself.
+        older = await _fetch_json(f"{NEWS_ARTICLE_URL}/{slug}")
+        if isinstance(older, dict) and older.get("main_site_slug") == "grk":
+            article = older
+    if not article:
         return HTMLResponse(_load_spa_index(), headers={"Cache-Control": "no-store"})
 
     article_id = str(article.get("id") or "")
