@@ -141,18 +141,6 @@
   animation: blendRingFlash 12s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Footer ring animation — same flash rhythm */
-.footer-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  border-radius: 9999px;
-  border: 2px solid rgba(255,255,255,0.18);
-  pointer-events: none;
-  mix-blend-mode: soft-light;
-  animation: blendRingFlash 12s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
 /* Hover pulse — the text itself springs out and stays slightly enlarged */
 @keyframes hoverPulse {
   0%   { transform: scale(1); }
