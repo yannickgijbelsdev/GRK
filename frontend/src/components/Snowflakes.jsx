@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 
 /**
- * Snowflakes — very small, subtle snow drifting across the hero banner.
- * Sits behind the vinyl / presenter image (rendered before them in the hero).
+ * Snowflakes — very small, subtle snow drifting across a dark section.
+ * The home banner draws its own snow, see HeroBackdrop.
  * Pure CSS animation; positions are seeded so every render is identical.
  */
 
