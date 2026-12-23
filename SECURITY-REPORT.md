@@ -5,6 +5,8 @@
 
 **Update 22-12-2026 00:38 (incrementele run):** `main` (nu commit `df1ca7946be6626f74fbb5bb6a52546e95eddbb0`) is in deze branch gemerged (gewone merge, geen rebase). Nieuw op `main` sinds de vorige run: 8 commits van 21-12-2026 (nieuw privacy- en cookiebeleid, cookiebanner met enkel nog de categorie "Externe media", embeds pas laden na toestemming, oudere artikels en gedeelde links terugvinden, doorsturen van `/api/share/…` naar het artikel). Alles nagelezen. **Nieuw: bevinding 9 (Laag, opgelost) en bevinding 10 (Info).** De rest van de nieuwe code is in orde (zie "Gecontroleerd en in orde – update 22-12").
 
+**Bijgewerkt:** 23-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds de vorige run (commit `f3e2bc5`). Opnieuw gescand met gitleaks (werkboom en volledige historie), semgrep (lokale community-regels), pip-audit en `yarn audit`. Geen nieuwe geheimen en geen nieuwe codeproblemen. Wel nieuwe dependency-adviezen: bevinding 11 (Info). Geen nieuwe code-fixes. De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
+
 ## Samenvatting
 | Ernst | Aantal | Opgelost in deze branch |
 |---|---|---|
@@ -89,6 +91,12 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 - `prerender.js`: slugs worden genormaliseerd (geen path traversal bij het wegschrijven) en meta-waarden worden ge-escaped.
 - Geen `.env`-bestanden ooit gecommit (alleen `.env.example`). Geen Dockerfiles of GitHub Actions in de repo.
 
+### 11. [Info] Nieuwe domutils-adviezen in de build-tooling (react-scripts) – AANBEVELING (run 23-12-2026)
+- **Bestand:** `frontend/package.json` (`react-scripts 5.0.1`), `frontend/yarn.lock`; vastgesteld met `yarn audit --groups dependencies`.
+- **Wat is het risico?** Op 22-12-2026, na de vorige run, verschenen vijf nieuwe adviezen voor `domutils` tot en met 4.0.2: GHSA-42h4-gpjh-8xhf en GHSA-67qx-9g9r-35qr (hoog) en GHSA-pvqx-4ghw-x6gp, GHSA-5pwf-qwq7-cwxj en GHSA-f3vc-4w2g-4762 (middel). Het gaat telkens om veel CPU-gebruik of een stack overflow bij het verwerken van extreem diep geneste of brede HTML/XML. `domutils` komt hier alleen binnen via de build-keten van `react-scripts` (`svgo` → `css-select` en `html-webpack-plugin` → `pretty-error` → `renderkid` → `css-select`). Die code draait alleen tijdens `yarn build`/`yarn start` op de eigen SVG-, CSS- en HTML-bestanden van het project en zit niet in de bundle die bezoekers krijgen.
+- **Hoe zou een aanvaller dit gebruiken (concept):** alleen door een kwaadaardig, extreem genest SVG- of HTML-bestand in het project of in een dependency te krijgen, zodat de build vastloopt of crasht. Geen risico voor bezoekers of voor de draaiende app.
+- **Fix (aanbeveling):** de fix zit pas in `domutils` 4.1.0, een major-sprong ten opzichte van de 1.x/2.x die `css-select` hier verwacht. Een geforceerde `resolutions`-regel kan de build breken, dus niet toegepast. Neem dit mee in de geplande overstap van CRA/`react-scripts` naar Vite (zie bevinding 4).
+
 ## Build- en testresultaten – update 22-12-2026 (na merge van main + fix 9)
 - **Backend:** nieuwe venv, `pip install -r backend/requirements.txt` in orde. Smoke-test met FastAPI TestClient en een nagebootste Clara (geen verzoeken naar productie): bestaand artikel → 200 met redirect, onbekende slug → 200 (SPA), slug met newline → 200 (vóór de fix 500), onbekende categorie → 404.
 - **pip-audit:** alleen de bekende starlette-meldingen (bevinding 3), niets nieuws.
@@ -107,6 +115,7 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 5. Aanbeveling: nginx-security-headers en een CSP live controleren en activeren (bevinding 5).
 6. De dependency-update (`motor`/`pymongo`/`python-dotenv`) testen tegen de echte MongoDB vóór de deploy.
 7. Aanbeveling: `blockEmbeds` binnen DOMPurify laten gebeuren (bevinding 10).
+8. Aanbeveling: nieuwe `domutils`-adviezen (bevinding 11) meenemen in de overstap naar Vite.
 
 ---
 ⚠️ Niet mergen of deployen zonder akkoord van Yannick.
