@@ -7,6 +7,8 @@
 
 **Bijgewerkt:** 23-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds de vorige run (commit `f3e2bc5`). Opnieuw gescand met gitleaks (werkboom en volledige historie), semgrep (lokale community-regels), pip-audit en `yarn audit`. Geen nieuwe geheimen en geen nieuwe codeproblemen. Wel nieuwe dependency-adviezen: bevinding 11 (Info). Geen nieuwe code-fixes. De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
 
+**Bijgewerkt:** 24-12-2026 03:38 (volledige run) – `main` (nu commit `3be73ba`) is in deze branch gemerged (gewone merge). Nieuw op `main`: één commit die de homebanner lichter maakt (ringen en sneeuw op één canvas; `HeroBackdrop.jsx`, `Hero.jsx`, `Header.jsx`, `Snowflakes.jsx`, `App.css`). Nagekeken: enkel tekenwerk op een `<canvas>` met `requestAnimationFrame`, `resize`- en `prefers-reduced-motion`-listeners; geen nieuwe data, netwerkverzoeken, routes of HTML-invoer. Opnieuw gescand met gitleaks (werkboom en volledige historie: alleen de drie bekende treffers), pip-audit (alleen de bekende starlette-meldingen, bevinding 3) en `yarn audit` (geen nieuwe adviezen sinds de vorige run). Geen nieuwe bevindingen en geen nieuwe code-fixes.
+
 ## Samenvatting
 | Ernst | Aantal | Opgelost in deze branch |
 |---|---|---|
@@ -98,6 +100,7 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 - **Fix (aanbeveling):** de fix zit pas in `domutils` 4.1.0, een major-sprong ten opzichte van de 1.x/2.x die `css-select` hier verwacht. Een geforceerde `resolutions`-regel kan de build breken, dus niet toegepast. Neem dit mee in de geplande overstap van CRA/`react-scripts` naar Vite (zie bevinding 4).
 
 ## Build- en testresultaten – update 22-12-2026 (na merge van main + fix 9)
+- **Run 24-12-2026 (na merge van main `3be73ba`):** `yarn install --frozen-lockfile` en `yarn build` (craco build + prerender) in een kopie: **Compiled successfully**. De prerender kon `clr.koodh.com` niet bereiken vanuit de testomgeving en schreef daarom 0 snapshots; dat is een beperking van de sandbox, geen fout in de code.
 - **Backend:** nieuwe venv, `pip install -r backend/requirements.txt` in orde. Smoke-test met FastAPI TestClient en een nagebootste Clara (geen verzoeken naar productie): bestaand artikel → 200 met redirect, onbekende slug → 200 (SPA), slug met newline → 200 (vóór de fix 500), onbekende categorie → 404.
 - **pip-audit:** alleen de bekende starlette-meldingen (bevinding 3), niets nieuws.
 - **Frontend:** `yarn install --frozen-lockfile` en `yarn build` geslaagd. De prerender-stap in de build kon Clara niet bereiken vanuit de testomgeving (netwerk afgeschermd) en schreef 0 snapshots; dat is verwacht en heeft niets met de wijzigingen te maken. `yarn audit`: zelfde aantallen als vorige run (bevinding 4, enkel build-tooling).
