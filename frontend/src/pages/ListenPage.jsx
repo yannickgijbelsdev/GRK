@@ -59,8 +59,9 @@ const ListenPage = () => {
     nextShow?.id ? `https://clr.koodh.com/api/rds/show/${nextShow.id}/presenter-image/` : null,
   );
   const [showHistory, setShowHistory] = useState(false);
-  // "Kijk live": the livestream plays here, with sound. The radio stream is
-  // paused meanwhile so the two don't play over each other.
+  // "Kijk live": the livestream plays here. It starts muted, the visitor turns
+  // the sound on in the player. The radio stream is paused meanwhile so the two
+  // don't play over each other.
   const [watching, setWatching] = useState(false);
   const isWatching = watching && !!showVideo;
   const startWatching = () => {
@@ -176,7 +177,6 @@ const ListenPage = () => {
                 <ShowVideo
                   embedUrl={showVideo.embedUrl}
                   title={showVideo.title || showName}
-                  withSound
                   className="listen-video w-full mx-auto"
                   key={showVideo.embedUrl}
                 />

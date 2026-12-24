@@ -53,6 +53,7 @@ const RECIPIENTS = [
   { name: 'Google Fonts en CDNFonts', text: 'Leveren de lettertypes. Ontvangen je IP-adres en browsergegevens.' },
   { name: 'images.weserv.nl en Unsplash', text: 'Leveren foto’s, zoals die van onze presentatoren en programma’s. Ontvangen je IP-adres en browsergegevens.' },
   { name: 'Videoplatformen en sociale media', text: 'YouTube, Vimeo, Spotify, SoundCloud, Facebook, Instagram, X en TikTok. Ontvangen je IP-adres, browsergegevens en eventuele cookies, maar alleen als je externe media toestaat.' },
+  { name: 'Google Cast', text: 'Stuurt onze livevideo naar je tv. Ontvangt je IP-adres en browsergegevens, maar alleen als je in de videospeler op het Chromecast-icoontje klikt.' },
 ];
 
 const SECTIONS = [
