@@ -86,19 +86,6 @@
   }
 }
 
-/* Softly pulsing SVG rings on the hero — each ring gets its own delay so the
-   wave visibly propagates outward from the centre. The transform-origin is
-   supplied inline (per-ring) to match the SVG's centre. */
-.hero-ring-pulse {
-  transform-box: view-box;
-  animation: heroRingPulse 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-@keyframes heroRingPulse {
-  0%   { transform: scale(1);    opacity: 0.35; }
-  50%  { transform: scale(1.04); opacity: 0.7;  }
-  100% { transform: scale(1);    opacity: 0.35; }
-}
-
 /* Legacy ring (kept for page-header circles) */
 @keyframes blendRing {
   0% { transform: translate(-50%, -50%) scale(0.55); opacity: 0; }
@@ -245,6 +232,7 @@ html { scroll-behavior: smooth; }
     inset 0 0 60px rgba(0,0,0,0.7),
     0 30px 80px rgba(0,0,0,0.55);
   animation: vinylSpin 28s linear infinite;
+  will-change: transform; /* own layer: turning never repaints the banner */
 }
 .vinyl-disc::before {
   /* subtle highlight sheen */
@@ -774,7 +762,8 @@ html { scroll-behavior: smooth; }
   .sticky-show-video-frame { width: 180px; }
 }
 
-/* Hero: tiny, subtle snow drifting behind the vinyl / presenter */
+/* Tiny, subtle snow in the dark news section (the home banner draws its own
+   snow, see HeroBackdrop) */
 .snowfield {
   position: absolute;
   inset: 0;

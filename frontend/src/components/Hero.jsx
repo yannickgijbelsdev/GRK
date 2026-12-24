@@ -10,8 +10,7 @@ import CoverImage from './CoverImage';
 import VinylRecord from './VinylRecord';
 import ShowVideo from './ShowVideo';
 import PresenterStack, { usePresenterSlotsState } from './PresenterStack';
-import heroRings from '../data/heroRings.json';
-import Snowflakes from './Snowflakes';
+import HeroBackdrop from './HeroBackdrop';
 
 /**
  * Full-bleed home header: big show name + presenter(s) on the right, in the
@@ -93,31 +92,7 @@ const Hero = () => {
       }}
     >
       {/* Background: pulsing rings with tiny snow behind everything */}
-      {(
-        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-          <svg
-            className="absolute inset-0 w-full h-full"
-            viewBox={heroRings.viewBox.join(' ')}
-            preserveAspectRatio="xMidYMid slice"
-          >
-            <g fill="none" stroke="rgba(255,255,255,0.16)" strokeLinecap="round">
-              {heroRings.rings.map((ring, i) => (
-                <g
-                  key={i}
-                  className="hero-ring-pulse"
-                  style={{
-                    animationDelay: `${i * 0.45}s`,
-                    transformOrigin: `${heroRings.cx}px ${heroRings.cy}px`,
-                  }}
-                >
-                  <path d={ring.d} strokeWidth={Math.max(1.4, ring.sw)} transform={`translate(${heroRings.cx} ${heroRings.cy})`} />
-                </g>
-              ))}
-            </g>
-          </svg>
-          <Snowflakes />
-        </div>
-      )}
+      <HeroBackdrop />
 
       {/* Presenter(s): stand on the bottom edge, right half on desktop. */}
       {hasPresenterImg && (

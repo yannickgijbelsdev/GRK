@@ -79,7 +79,8 @@ const Header = () => {
         aria-hidden="true"
         style={{ background: '#062a4a' }}
       >
-        {[300, 500, 700, 900, 1100, 1300].map((size, i) => (
+        {/* Only while the bar is visible: hidden, they would keep animating over the banner. */}
+        {solid && [300, 500, 700, 900, 1100, 1300].map((size, i) => (
           <div
             key={`h-${i}`}
             className="header-ring"
