@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { openInMainWindow } from '../lib/playerPopup';
-import { Play, Pause, Volume1, Volume2, VolumeX, ListMusic, Video, VideoOff, ArrowRight } from 'lucide-react';
+import { Play, Pause, Volume1, Volume2, VolumeX, ListMusic, Video, VideoOff, ArrowRight, Cast, Airplay } from 'lucide-react';
 import SEO from '../components/SEO';
 import ShowVideo from '../components/ShowVideo';
+import LiveVideo, { liveSource } from '../components/LiveVideo';
 import CoverImage from '../components/CoverImage';
 import PresenterStack, { usePresenterSlots } from '../components/PresenterStack';
 import { usePlayer } from '../context/PlayerContext';
@@ -37,6 +38,8 @@ const mergePlays = (a = [], b = []) => {
   return out;
 };
 
+const SIDE_BUTTON = 'w-16 md:w-20 whitespace-nowrap flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors';
+
 const SideLabel = ({ children }) => (
   <div className="text-xs font-semibold text-[#7b8fa6] mb-3 text-center">{children}</div>
 );
@@ -48,7 +51,7 @@ const SideLabel = ({ children }) => (
  * the right. "Vorige tracks" unfolds the last played songs.
  */
 const ListenPage = () => {
-  const { playing, toggle, play, pause, autoplay, muted, toggleMute, volume, setVolume } = usePlayer();
+  const { playing, toggle, play, autoplay, muted, toggleMute, volume, setVolume } = usePlayer();
   const { show, presenter, track, history: seenHere } = useNowOnAir();
   const { tracks } = useRecentPlays();
   const showVideo = useShowVideo();
@@ -59,13 +62,17 @@ const ListenPage = () => {
     nextShow?.id ? `https://clr.koodh.com/api/rds/show/${nextShow.id}/presenter-image/` : null,
   );
   const [showHistory, setShowHistory] = useState(false);
-  // "Kijk live": the livestream plays here. It starts muted, the visitor turns
-  // the sound on in the player. The radio stream is paused meanwhile so the two
-  // don't play over each other.
+  // "Kijk live": the livestream plays here. With sound (only the home page
+  // starts muted). The radio stream is paused meanwhile so the two don't play
+  // over each other.
   const [watching, setWatching] = useState(false);
   const isWatching = watching && !!showVideo;
+  // Clara's own live video plays on this page, so the volume and cast buttons
+  // here work on it. Other platforms keep their own player.
+  const source = liveSource(showVideo?.embedUrl);
+  const [cast, setCast] = useState(null);
   const startWatching = () => {
-    if (playing) pause();
+    if (playing) toggle(); // also when another window plays the radio
     setShowHistory(false);
     setWatching(true);
   };
@@ -174,12 +181,25 @@ const ListenPage = () => {
                 <SideLabel>Kijk live</SideLabel>
                 {/* Width follows the window height too, so the player still
                     fits without a scrollbar. */}
-                <ShowVideo
-                  embedUrl={showVideo.embedUrl}
-                  title={showVideo.title || showName}
-                  className="listen-video w-full mx-auto"
-                  key={showVideo.embedUrl}
-                />
+                {source ? (
+                  <LiveVideo
+                    source={source}
+                    title={showVideo.title || showName}
+                    volume={volume}
+                    muted={muted}
+                    onCast={setCast}
+                    className="listen-video w-full mx-auto"
+                    key={source}
+                  />
+                ) : (
+                  <ShowVideo
+                    embedUrl={showVideo.embedUrl}
+                    title={showVideo.title || showName}
+                    withSound
+                    className="listen-video w-full mx-auto"
+                    key={showVideo.embedUrl}
+                  />
+                )}
               </>
             ) : (
               <>
@@ -216,17 +236,19 @@ const ListenPage = () => {
               <Volume2 size={18} className="flex-shrink-0 text-[#2a5d99]" aria-hidden="true" />
             </div>
 
-            <div className="mt-[min(1.5rem,2.5vh)] flex items-center gap-8">
+            <div className="mt-[min(1.5rem,2.5vh)] grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-8">
+              <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => setShowHistory((v) => !v)}
                 aria-expanded={showHistory}
-                className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
+                className={SIDE_BUTTON}
                 data-testid="listen-history-toggle"
               >
                 <ListMusic size={20} />
                 Vorige tracks
               </button>
+              </div>
               <button
                 type="button"
                 onClick={toggle}
@@ -236,12 +258,25 @@ const ListenPage = () => {
               >
                 {playing ? <Pause size={28} fill="currentColor" /> : <Play size={28} fill="currentColor" className="ml-1" />}
               </button>
+              <div className="flex justify-start">
+              {isWatching && cast && (
+                <button
+                  type="button"
+                  onClick={cast.open}
+                  aria-label={cast.kind === 'airplay' ? 'Afspelen via AirPlay' : 'Afspelen op je tv met Chromecast'}
+                  className={SIDE_BUTTON}
+                  data-testid="listen-cast"
+                >
+                  {cast.kind === 'airplay' ? <Airplay size={20} /> : <Cast size={20} />}
+                  {cast.kind === 'airplay' ? 'AirPlay' : 'Casten'}
+                </button>
+              )}
               {showVideo ? (
                 <button
                   type="button"
                   onClick={() => (isWatching ? setWatching(false) : startWatching())}
                   aria-pressed={isWatching}
-                  className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
+                  className={SIDE_BUTTON}
                   data-testid="listen-watch-toggle"
                 >
                   {isWatching ? <VideoOff size={20} /> : <Video size={20} />}
@@ -251,12 +286,13 @@ const ListenPage = () => {
                 <button
                   type="button"
                   onClick={() => openInMainWindow('/programmering', navigate)}
-                  className="w-20 flex flex-col items-center gap-1 text-xs font-semibold text-[#4a6480] hover:text-[#062a4a] transition-colors"
+                  className={SIDE_BUTTON}
                 >
                   <ArrowRight size={20} />
                   Programma&apos;s
                 </button>
               )}
+              </div>
             </div>
           </div>
 
