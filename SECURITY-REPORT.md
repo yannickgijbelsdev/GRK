@@ -9,6 +9,8 @@
 
 **Bijgewerkt:** 24-12-2026 03:38 (volledige run) – `main` (nu commit `3be73ba`) is in deze branch gemerged (gewone merge). Nieuw op `main`: één commit die de homebanner lichter maakt (ringen en sneeuw op één canvas; `HeroBackdrop.jsx`, `Hero.jsx`, `Header.jsx`, `Snowflakes.jsx`, `App.css`). Nagekeken: enkel tekenwerk op een `<canvas>` met `requestAnimationFrame`, `resize`- en `prefers-reduced-motion`-listeners; geen nieuwe data, netwerkverzoeken, routes of HTML-invoer. Opnieuw gescand met gitleaks (werkboom en volledige historie: alleen de drie bekende treffers), pip-audit (alleen de bekende starlette-meldingen, bevinding 3) en `yarn audit` (geen nieuwe adviezen sinds de vorige run). Geen nieuwe bevindingen en geen nieuwe code-fixes.
 
+**Bijgewerkt:** 25-12-2026 03:38 (volledige run) – `main` (nu commit `9e697f5`) is in deze branch gemerged (gewone merge). Nieuw op `main`: twee commits van 24-12-2026 (livevideo start altijd gedempt; "Kijk live" speelt Clara's livestream nu zelf af met `hls.js`, met volume, AirPlay en een Chromecast-knop; Google Cast toegevoegd aan de privacypagina). Nagekeken: de videobron is strikt beperkt tot `https://clr.koodh.com/api/videos/watch/<id>` (regex in `LiveVideo.jsx` regel 5), titels en de tv-naam worden als gewone React-tekst getoond (geen HTML), `hls.js` 1.7.4 heeft geen open adviezen, en het Cast-script van Google laadt pas na een klik op de cast-knop. Nieuw: bevinding 12 (Info). Opnieuw gescand: detect-secrets op de nieuwe bestanden en een patroonscan op de nieuwe diff (geen geheimen; gitleaks en semgrep konden deze run niet geïnstalleerd worden, de historie vóór deze commits is ongewijzigd en eerder met gitleaks gescand), pip-audit (alleen de bekende starlette-meldingen, bevinding 3) en `yarn audit` (57 meldingen, alle bekend uit bevinding 4 en 11). Geen nieuwe code-fixes.
+
 ## Samenvatting
 | Ernst | Aantal | Opgelost in deze branch |
 |---|---|---|
@@ -99,7 +101,14 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 - **Hoe zou een aanvaller dit gebruiken (concept):** alleen door een kwaadaardig, extreem genest SVG- of HTML-bestand in het project of in een dependency te krijgen, zodat de build vastloopt of crasht. Geen risico voor bezoekers of voor de draaiende app.
 - **Fix (aanbeveling):** de fix zit pas in `domutils` 4.1.0, een major-sprong ten opzichte van de 1.x/2.x die `css-select` hier verwacht. Een geforceerde `resolutions`-regel kan de build breken, dus niet toegepast. Neem dit mee in de geplande overstap van CRA/`react-scripts` naar Vite (zie bevinding 4).
 
+### 12. [Info] Google Cast-script wordt van gstatic.com geladen zonder integriteitscontrole (run 25-12-2026)
+- **Bestand:** `frontend/src/lib/chromecast.js` regel 6 en 26–27
+- **Wat is het risico?** Bij een klik op "Casten" voegt de site `https://www.gstatic.com/cv/js/sender/v1/cast_sender.js` toe als `<script>`. Dat script draait met dezelfde rechten als de eigen code van grk.fm. Er staat geen `integrity`-hash op; Google past dit bestand zelf aan zonder versienummer, dus een vaste hash zou de cast-knop na elke update breken. Dit is de normale, door Google voorgeschreven manier om Chromecast te gebruiken. Het risico is klein: het script komt alleen van Google en alleen na een bewuste klik.
+- **Hoe zou een aanvaller dit gebruiken (concept):** alleen als gstatic.com zelf gecompromitteerd wordt. Dan kan het script alles op de pagina lezen of aanpassen. Er zijn op grk.fm geen logins of formulieren met gevoelige gegevens, dus de impact blijft beperkt.
+- **Fix (aanbeveling):** geen actie nodig. Belangrijk voor bevinding 5: als je later een Content-Security-Policy activeert, laat dan `script-src https://www.gstatic.com`, `connect-src` en `media-src` voor `https://clr.koodh.com` en `media-src blob:` (voor `hls.js`) toe, anders werken de livevideo en de cast-knop niet meer.
+
 ## Build- en testresultaten – update 22-12-2026 (na merge van main + fix 9)
+- **Run 25-12-2026 (na merge van main `9e697f5`):** `yarn install --frozen-lockfile` en `CI=true yarn build` (craco build + prerender): **geslaagd**. De prerender kon `clr.koodh.com` niet bereiken vanuit de testomgeving en schreef 0 snapshots; dat is een beperking van de sandbox. Backend ongewijzigd.
 - **Run 24-12-2026 (na merge van main `3be73ba`):** `yarn install --frozen-lockfile` en `yarn build` (craco build + prerender) in een kopie: **Compiled successfully**. De prerender kon `clr.koodh.com` niet bereiken vanuit de testomgeving en schreef daarom 0 snapshots; dat is een beperking van de sandbox, geen fout in de code.
 - **Backend:** nieuwe venv, `pip install -r backend/requirements.txt` in orde. Smoke-test met FastAPI TestClient en een nagebootste Clara (geen verzoeken naar productie): bestaand artikel → 200 met redirect, onbekende slug → 200 (SPA), slug met newline → 200 (vóór de fix 500), onbekende categorie → 404.
 - **pip-audit:** alleen de bekende starlette-meldingen (bevinding 3), niets nieuws.
@@ -119,6 +128,7 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 6. De dependency-update (`motor`/`pymongo`/`python-dotenv`) testen tegen de echte MongoDB vóór de deploy.
 7. Aanbeveling: `blockEmbeds` binnen DOMPurify laten gebeuren (bevinding 10).
 8. Aanbeveling: nieuwe `domutils`-adviezen (bevinding 11) meenemen in de overstap naar Vite.
+9. Bij het activeren van een CSP: Google Cast (gstatic.com), `clr.koodh.com` en `blob:` toelaten (bevinding 12).
 
 ---
 ⚠️ Niet mergen of deployen zonder akkoord van Yannick.
