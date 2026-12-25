@@ -1,6 +1,7 @@
 import { HOUR_EVENT, startHourTicks } from '../lib/hourTick';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { sentenceCase } from '../lib/text';
+import { fillSchedule } from '../lib/fillSchedule';
 
 const DAY_API = 'https://clr.koodh.com/api/public/schedule/grk/grk/day';
 const DATE_API = 'https://clr.koodh.com/api/public/schedule/grk/grk/date';
@@ -44,6 +45,8 @@ const genericFetch = (key, url, extract) => {
 const extractDay = (data) => ({
   shows: data && Array.isArray(data.shows) ? data.shows.map(adaptShow) : [],
   date: (data && data.date) || '',
+  // False when the schedule could not be fetched: then it is unknown, not empty.
+  ok: !!(data && Array.isArray(data.shows)),
 });
 
 const fetchByWeekday = (dayId) => genericFetch(`day:${dayId}`, `${DAY_API}/${dayId}`, extractDay);
@@ -109,6 +112,8 @@ export const useDaySchedule = (dayId) => {
  * Fetch the schedule for an exact calendar date via the dated endpoint.
  * Falls back to the weekday endpoint when the API refuses the date (older
  * stations without date support, or dates > ±28 days from today).
+ * Hours without a programme come back as "the feelgood station" blocks
+ * (`filler: true`, no id).
  */
 export const useDateSchedule = (dateStr, weekdayFallback) => {
   const cached = cache.get(`date:${dateStr}`);
@@ -150,7 +155,12 @@ export const useDateSchedule = (dateStr, weekdayFallback) => {
     });
   }, [dateStr, weekdayFallback]);
 
-  return { shows: (data && data.shows) || [], date: (data && data.date) || '', loading };
+  const shows = useMemo(() => {
+    if (!data) return [];
+    return data.ok ? fillSchedule(data.shows) : data.shows;
+  }, [data]);
+
+  return { shows, date: (data && data.date) || '', loading };
 };
 
 /**
