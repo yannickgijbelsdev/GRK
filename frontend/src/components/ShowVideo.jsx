@@ -4,8 +4,8 @@ import { useCookieConsent } from '../context/CookieConsentContext';
 import { needsMediaConsent } from '../lib/embeds';
 
 // Append parameters that ask the embed provider (Vimeo/YouTube/iframe) to
-// autoplay muted. The audio stream is the primary source; the hero video is
-// visual-only so we don't want its own audio track competing with it.
+// autoplay muted: on the home page the video always starts without sound,
+// visitors turn it on in the player itself.
 const withMutedParams = (url) => {
   if (!url) return url;
   const sep = url.includes('?') ? '&' : '?';
