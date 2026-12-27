@@ -762,39 +762,6 @@ html { scroll-behavior: smooth; }
   .sticky-show-video-frame { width: 180px; }
 }
 
-/* New Year sparkles in the dark news section (the home banner draws its own,
-   see HeroBackdrop) */
-.sparklefield {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  container-type: size; /* lets --fall use cqh = height of this area */
-}
-.sparkle {
-  position: absolute;
-  top: -22px;
-  display: block;
-  will-change: transform, opacity;
-  animation-name: sparkleDrift, sparkleTwinkle;
-  animation-timing-function: linear, ease-in-out;
-  animation-iteration-count: infinite;
-}
-@keyframes sparkleDrift {
-  0%   { transform: translate3d(0, 0, 0); }
-  25%  { transform: translate3d(var(--sway), calc(var(--fall, max(76vh, 680px)) * 0.25), 0); }
-  50%  { transform: translate3d(0, calc(var(--fall, max(76vh, 680px)) * 0.5), 0); }
-  75%  { transform: translate3d(calc(var(--sway) * -1), calc(var(--fall, max(76vh, 680px)) * 0.75), 0); }
-  100% { transform: translate3d(0, var(--fall, max(76vh, 680px)), 0); }
-}
-/* Runs from the sparkle's own (inline) opacity down to almost gone. */
-@keyframes sparkleTwinkle {
-  50% { opacity: 0.08; scale: 0.45; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sparkle { animation: none; top: var(--y); }
-}
-
 /* Presenter cutouts that stay fully inside their box (sticky player,
    schedule rows). The wrapper clips with overflow:hidden; images fill the
    box height with feet on the bottom edge. The PNGs carry transparent

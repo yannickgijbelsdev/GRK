@@ -35,7 +35,7 @@ const NewsSection = ({
       className={`py-16 md:py-20 ${dark ? 'relative overflow-hidden' : ''} ${background && !dark ? 'bg-[#f0f4fa]' : ''} ${bottomSpacing ? 'page-pad-bottom' : ''}`}
       style={dark ? { background: '#062a4a' } : undefined}
     >
-      {dark && <Sparkles count={40} seed={2207} fall="calc(100cqh + 44px)" />}
+      {dark && <Sparkles />}
       <div className={`max-w-7xl mx-auto px-6 lg:px-10 ${dark ? 'relative' : ''}`}>
         {showHeader && (
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-10">
