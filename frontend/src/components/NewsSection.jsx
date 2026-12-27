@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useNewsArticles } from '../hooks/useNews';
 import NewsCard from './NewsCard';
-import Snowflakes from './Snowflakes';
+import Sparkles from './Sparkles';
 
 const NewsSection = ({
   title = 'Nieuws uit de buurt',
@@ -20,7 +20,7 @@ const NewsSection = ({
   titleAdornment = null,        // ReactNode shown next to the section title
   emptyState = null,            // ReactNode rendered when no articles are available
   hideWhenEmpty = false,        // Render nothing until articles exist
-  dark = false,                 // Dark blue background with subtle snow
+  dark = false,                 // Dark blue background with New Year sparkles
 }) => {
   const { articles, loading } = useNewsArticles(category);
   // When a leading tile is shown it takes up `leadingTileSpan` cards worth of
@@ -35,7 +35,7 @@ const NewsSection = ({
       className={`py-16 md:py-20 ${dark ? 'relative overflow-hidden' : ''} ${background && !dark ? 'bg-[#f0f4fa]' : ''} ${bottomSpacing ? 'page-pad-bottom' : ''}`}
       style={dark ? { background: '#062a4a' } : undefined}
     >
-      {dark && <Snowflakes count={40} seed={2207} fall="calc(100cqh + 24px)" />}
+      {dark && <Sparkles count={40} seed={2207} fall="calc(100cqh + 44px)" />}
       <div className={`max-w-7xl mx-auto px-6 lg:px-10 ${dark ? 'relative' : ''}`}>
         {showHeader && (
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-10">
