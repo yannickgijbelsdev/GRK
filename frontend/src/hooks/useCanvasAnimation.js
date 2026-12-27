@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 
 const FRAME_MS = 1000 / 30;
-const MAX_DPR = 1.5;
+// Phones get their full sharpness; on large screens the number of pixels is
+// limited, which keeps the drawing light.
+const MAX_DPR = 3;
+const MIN_DPR = 1.5;
+const MAX_PIXELS = 3500000;
 
 /**
  * Runs an animation on a canvas that fills its parent; returns the ref for
@@ -47,7 +51,11 @@ export const useCanvasAnimation = (setup) => {
     const resize = () => {
       w = canvas.clientWidth;
       h = canvas.clientHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      dpr = Math.min(
+        window.devicePixelRatio || 1,
+        MAX_DPR,
+        Math.max(MIN_DPR, Math.sqrt(MAX_PIXELS / Math.max(1, w * h))),
+      );
       const pw = Math.round(w * dpr);
       const ph = Math.round(h * dpr);
       if (canvas.width === pw && canvas.height === ph) return;

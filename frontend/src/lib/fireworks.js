@@ -7,7 +7,7 @@ import { spriteFor } from './sparkles';
 
 const EVERY = 7; // s, one firework in each slot of this length
 const BURST = 2; // s
-const SPARKS = 30;
+const SPARKS = 44;
 const COLORS = ['#ffd45e', '#ffe9b0', '#ffc23d', '#ffffff'];
 
 // Same number for the same input, so a firework needs no stored state.
@@ -19,6 +19,19 @@ const random = (a, b) => {
 const dot = (ctx, color, x, y, r, alpha) => {
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
   ctx.drawImage(spriteFor(color), x - r, y - r, r * 2, r * 2);
+};
+
+// A spark with a pointed tail. Drawn as a shape and not as a glow sprite,
+// because those look blurred this small.
+const comet = (ctx, color, tail, head, r, alpha) => {
+  const angle = Math.atan2(head[1] - tail[1], head[0] - tail[0]);
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(tail[0], tail[1]);
+  ctx.arc(head[0], head[1], r, angle - Math.PI / 2, angle + Math.PI / 2);
+  ctx.closePath();
+  ctx.fill();
 };
 
 /**
@@ -41,14 +54,10 @@ export const drawFireworks = (ctx, spots, seed, t, w, h, dpr) => {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   if (age < rise) {
-    // Slows down towards the top, with a short fading tail.
-    for (let i = 0; i < 26; i += 1) {
-      const p = (age - i * 0.011) / rise;
-      if (p > 0) {
-        const up = 1 - (1 - p) ** 2;
-        dot(ctx, color, x + lean * p, h - climb * up, 5 - i * 0.13, 0.7 * (1 - i / 26));
-      }
-    }
+    // Slows down towards the top.
+    const at = (p) => [x + lean * p, h - climb * (1 - (1 - p) ** 2)];
+    const p = age / rise;
+    comet(ctx, color, at(Math.max(0, p - 0.16)), at(p), 1.3, 0.95);
     return;
   }
 
@@ -56,22 +65,21 @@ export const drawFireworks = (ctx, spots, seed, t, w, h, dpr) => {
   const reach = (55 + 35 * rnd(6)) * (w < 640 ? 0.8 : 1); // px
   const cx = x + lean;
   const cy = h - climb;
-  if (b < 0.25) dot(ctx, '#ffffff', cx, cy, 34, 0.7 * (1 - b / 0.25));
+  if (b < 0.25) dot(ctx, '#ffffff', cx, cy, 22, 0.6 * (1 - b / 0.25));
   for (let i = 0; i < SPARKS; i += 1) {
     const angle = ((i + rnd(10 + i) * 0.7) / SPARKS) * Math.PI * 2;
-    const far = reach * (0.45 + 0.55 * rnd(60 + i));
-    const life = BURST * (0.65 + 0.35 * rnd(110 + i));
+    const far = reach * (0.45 + 0.55 * rnd(100 + i));
+    const life = BURST * (0.65 + 0.35 * rnd(200 + i));
     const tone = i % 4 === 0 ? '#ffffff' : color;
-    for (let k = 0; k < 4; k += 1) {
-      const at = b - k * 0.04;
-      if (at > 0 && b < life) {
-        const out = far * (1 - Math.exp(-3.2 * at));
-        const fade = 1 - b / life;
-        // The sparks glitter while they go out.
-        const flicker = b > 0.7 ? 0.55 + 0.45 * Math.sin(b * 22 + i * 2.4) : 1;
-        dot(ctx, tone, cx + Math.cos(angle) * out, cy + Math.sin(angle) * out + 16 * at * at,
-          4.5 - k * 0.7, fade * flicker * (1 - k * 0.24));
-      }
+    if (b < life) {
+      const at = (time) => {
+        const out = far * (1 - Math.exp(-3.2 * time));
+        return [cx + Math.cos(angle) * out, cy + Math.sin(angle) * out + 16 * time * time];
+      };
+      const fade = Math.min(1, 1.6 * (1 - b / life));
+      // The sparks glitter while they go out.
+      const flicker = b > 0.7 ? 0.6 + 0.4 * Math.sin(b * 22 + i * 2.4) : 1;
+      comet(ctx, tone, at(Math.max(0, b - 0.2)), at(b), 1.1, fade * flicker);
     }
   }
 };
