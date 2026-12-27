@@ -33,7 +33,7 @@ export const makeSparkles = (seed) => {
 
 // Drawn once per colour; the glow would be too slow every frame.
 const sprites = new Map();
-const spriteFor = (color) => {
+export const spriteFor = (color) => {
   if (sprites.has(color)) return sprites.get(color);
   const canvas = document.createElement('canvas');
   canvas.width = SPRITE;
