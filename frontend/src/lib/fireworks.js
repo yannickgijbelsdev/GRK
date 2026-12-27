@@ -1,5 +1,3 @@
-import { spriteFor } from './sparkles';
-
 /**
  * Now and then one small firework: a rocket climbs from the bottom edge and
  * bursts into gold and white sparks. Only one at a time, to keep it calm.
@@ -16,13 +14,18 @@ const random = (a, b) => {
   return x - Math.floor(x);
 };
 
-const dot = (ctx, color, x, y, r, alpha) => {
-  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  ctx.drawImage(spriteFor(color), x - r, y - r, r * 2, r * 2);
+// Soft flash of light at the moment of the burst.
+const flash = (ctx, x, y, r, alpha) => {
+  const light = ctx.createRadialGradient(x, y, 0, x, y, r);
+  light.addColorStop(0, '#ffffff');
+  light.addColorStop(1, '#ffffff00');
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = light;
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
 };
 
 // A spark with a pointed tail. Drawn as a shape and not as a glow sprite,
-// because those look blurred this small.
+// because that looks blurred this small.
 const comet = (ctx, color, tail, head, r, alpha) => {
   const angle = Math.atan2(head[1] - tail[1], head[0] - tail[0]);
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
@@ -65,7 +68,7 @@ export const drawFireworks = (ctx, spots, seed, t, w, h, dpr) => {
   const reach = (55 + 35 * rnd(6)) * (w < 640 ? 0.8 : 1); // px
   const cx = x + lean;
   const cy = h - climb;
-  if (b < 0.25) dot(ctx, '#ffffff', cx, cy, 22, 0.6 * (1 - b / 0.25));
+  if (b < 0.25) flash(ctx, cx, cy, 18, 0.5 * (1 - b / 0.25));
   for (let i = 0; i < SPARKS; i += 1) {
     const angle = ((i + rnd(10 + i) * 0.7) / SPARKS) * Math.PI * 2;
     const far = reach * (0.45 + 0.55 * rnd(100 + i));
