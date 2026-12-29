@@ -13,6 +13,8 @@
 
 **Bijgewerkt:** 26-12-2026 03:38 (volledige run) – `main` (nu commit `0bc666f`) is in deze branch gemerged (gewone merge, geen conflicten). Nieuw op `main`: één commit van 25-12-2026 (programmapagina: lege uren verschijnen als blokken "the feelgood station"; `fillSchedule.js`, `useSchedule.js`, plus unit-tests). Nagekeken: pure rekenlogica op tijden (regex `^(\d{1,2}):(\d{2})` op `start_time`/`end_time`), geen nieuwe netwerkverzoeken, routes, opslag of HTML-invoer; de opvulblokken krijgen een vaste naam en worden als gewone React-tekst getoond. Geen nieuwe `dangerouslySetInnerHTML`. Opnieuw gescand: gitleaks (werkboom en volledige historie: alleen de drie bekende treffers, zie bevinding 1 en 6), pip-audit (`backend/requirements.txt` gebruikt enkel minimumversies, geen vaste versies om te toetsen) en `yarn audit --groups dependencies` (57 meldingen, alle bekend uit bevinding 4 en 11). Semgrep kon zijn regelset niet downloaden (netwerk afgeschermd); de diff is handmatig nagelezen. Tests: `yarn test` 4/4 geslaagd, `yarn build` geslaagd (prerender kon Clara niet bereiken vanuit de testomgeving, verwacht), `py_compile` backend OK. **Geen nieuwe bevindingen en geen nieuwe code-fixes.** Bevinding 1 (Kritiek: API-key in de publieke historie roteren) staat nog altijd open.
 
+**Bijgewerkt:** 29-12-2026 03:38 (volledige run) – `main` (nu commit `1a69c1b`) is in deze branch gemerged (gewone merge, geen conflicten). Nieuw op `main`: zes commits van 27-12-2026 (nieuwjaarsversie van de homebanner: sneeuw vervangen door fijne glitter en af en toe vuurwerk; `HeroBackdrop.jsx`, `Hero.jsx`, `NewsSection.jsx`, nieuw `Sparkles.jsx`, `hooks/useCanvasAnimation.js`, `lib/fireworks.js`, `lib/sparkles.js`; `Snowflakes.jsx` verwijderd). Nagekeken: enkel tekenwerk op een `<canvas>` met `requestAnimationFrame`; geen netwerkverzoeken, routes, opslag of HTML-invoer. Opnieuw gescand met gitleaks (werkboom en volledige historie van alle branches: geen nieuwe geheimen, alleen de bekende treffers) en pip-audit (geen nieuwe adviezen ten opzichte van de vorige run). `yarn audit` vond drie nieuwe adviezen in de build-keten: **bevindingen 13 en 14 (Info, opgelost) en 15 (Info, aanbeveling)**. `yarn audit` (dependencies) ging van 1 kritiek / 23 hoog / 32 middel / 8 laag naar 1 / 20 / 30 / 5 (de rest is de bekende CRA-keten, bevinding 4). `yarn install` en `yarn build`: OK (Compiled successfully; de prerender kon `clr.koodh.com` niet bereiken vanuit de testomgeving, net als bij vorige runs). De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
+
 ## Samenvatting
 | Ernst | Aantal | Opgelost in deze branch |
 |---|---|---|
@@ -109,6 +111,24 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 - **Hoe zou een aanvaller dit gebruiken (concept):** alleen als gstatic.com zelf gecompromitteerd wordt. Dan kan het script alles op de pagina lezen of aanpassen. Er zijn op grk.fm geen logins of formulieren met gevoelige gegevens, dus de impact blijft beperkt.
 - **Fix (aanbeveling):** geen actie nodig. Belangrijk voor bevinding 5: als je later een Content-Security-Policy activeert, laat dan `script-src https://www.gstatic.com`, `connect-src` en `media-src` voor `https://clr.koodh.com` en `media-src blob:` (voor `hls.js`) toe, anders werken de livevideo en de cast-knop niet meer.
 
+### 13. [Info] node-forge 1.4.4 in de dev-server-keten (react-scripts) – OPGELOST (run 29-12-2026)
+- **Bestand:** `frontend/yarn.lock` (`node-forge@^1`, via `react-scripts` → `webpack-dev-server` → `selfsigned`).
+- **Wat is het risico?** Sinds de vorige run zijn er nieuwe adviezen voor node-forge tot en met 1.4.5, o.a. GHSA-9qhm-wq3j-j774 en GHSA-q5xr-2c22-5qfr (hoog volgens de advisory): een hostnaamcontrole die `subjectAltName` negeert en certificaten die gewijzigd kunnen worden zonder dat de handtekening ongeldig wordt. node-forge maakt hier alleen het self-signed certificaat voor `yarn start` met HTTPS; de app zelf en de productiebuild gebruiken het niet.
+- **Hoe zou een aanvaller dit gebruiken (concept):** in deze opzet niet realistisch; de fouten zijn pas bruikbaar als een programma met node-forge certificaten van anderen controleert.
+- **Fix:** alleen de lockfile bijgewerkt naar node-forge 1.6.0 (binnen het bestaande bereik `^1`, geen wijziging in `package.json`). Build getest, zie de update bovenaan.
+
+### 14. [Info] underscore 1.13.6 in de build-keten (react-scripts) – OPGELOST (run 29-12-2026)
+- **Bestand:** `frontend/package.json` (nieuw `resolutions`-blok) en `frontend/yarn.lock` (via `react-scripts` → `bfj` → `jsonpath`).
+- **Wat is het risico?** GHSA-qpx9-hpmf-5gmw (hoog volgens de advisory): onbeperkte recursie in `_.flatten` en `_.isEqual` bij extreem diep geneste invoer, wat het proces kan laten crashen. underscore draait hier alleen tijdens het bouwen en zit niet in de bundle voor bezoekers.
+- **Hoe zou een aanvaller dit gebruiken (concept):** niet via de website; alleen een kwaadaardig invoerbestand tijdens de build zou die kunnen laten vastlopen.
+- **Fix:** `"resolutions": { "underscore": "^1.13.8" }` toegevoegd (patch binnen 1.13, lockfile nu 1.13.9); dezelfde aanpak die KDH_Clara_NEW al gebruikt. Build getest, zie de update bovenaan.
+
+### 15. [Info] Nieuw advies voor webpack-dev-middleware in de dev-server (react-scripts) – AANBEVELING (run 29-12-2026)
+- **Bestand:** `frontend/package.json` (`react-scripts 5.0.1` → `webpack-dev-server 4` → `webpack-dev-middleware 5.3.4`) en `frontend/yarn.lock`; vastgesteld met `yarn audit --groups dependencies`.
+- **Wat is het risico?** GHSA-g84c-rxfj-3j2c (hoog volgens de advisory): path traversal in webpack-dev-middleware vóór 7.4.6 als `publicPath` niet op een `/` eindigt. Dit pakket draait alleen tijdens `yarn start` (de lokale dev-server) en zit niet in de productiebuild die bezoekers krijgen. CRA zet `publicPath` standaard op `/`, dus de kwetsbare situatie doet zich hier normaal niet voor.
+- **Hoe zou een aanvaller dit gebruiken (concept):** iemand die de dev-server van een ontwikkelaar kan bereiken (bv. op hetzelfde netwerk) vraagt met een gemanipuleerd pad bestanden buiten de buildmap op. Niet van toepassing op productie.
+- **Fix (aanbeveling):** de fix zit pas in de 7.x-reeks, die niet samengaat met `webpack-dev-server 4` uit `react-scripts`. Een geforceerde `resolutions`-regel breekt de dev-server, dus niet toegepast. Meenemen in de overstap van CRA naar Vite; tot dan de dev-server niet op een publiek of gedeeld netwerk draaien.
+
 ## Build- en testresultaten – update 22-12-2026 (na merge van main + fix 9)
 - **Run 25-12-2026 (na merge van main `9e697f5`):** `yarn install --frozen-lockfile` en `CI=true yarn build` (craco build + prerender): **geslaagd**. De prerender kon `clr.koodh.com` niet bereiken vanuit de testomgeving en schreef 0 snapshots; dat is een beperking van de sandbox. Backend ongewijzigd.
 - **Run 24-12-2026 (na merge van main `3be73ba`):** `yarn install --frozen-lockfile` en `yarn build` (craco build + prerender) in een kopie: **Compiled successfully**. De prerender kon `clr.koodh.com` niet bereiken vanuit de testomgeving en schreef daarom 0 snapshots; dat is een beperking van de sandbox, geen fout in de code.
@@ -131,6 +151,7 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 7. Aanbeveling: `blockEmbeds` binnen DOMPurify laten gebeuren (bevinding 10).
 8. Aanbeveling: nieuwe `domutils`-adviezen (bevinding 11) meenemen in de overstap naar Vite.
 9. Bij het activeren van een CSP: Google Cast (gstatic.com), `clr.koodh.com` en `blob:` toelaten (bevinding 12).
+- Aanbeveling (run 29-12-2026): het nieuwe webpack-dev-middleware-advies (GHSA-g84c-rxfj-3j2c) meenemen in de overstap van CRA/`react-scripts` naar Vite.
 
 ---
 ⚠️ Niet mergen of deployen zonder akkoord van Yannick.
