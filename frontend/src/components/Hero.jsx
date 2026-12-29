@@ -14,7 +14,7 @@ import HeroBackdrop from './HeroBackdrop';
 
 /**
  * Full-bleed home header: big show name + presenter(s) on the right, in the
- * spirit of a commercial radio homepage. Rings and snow sit behind
+ * spirit of a commercial radio homepage. Rings and sparkles sit behind
  * everything; the presenter cutout stands on the bottom edge.
  */
 const Hero = () => {
@@ -91,7 +91,7 @@ const Hero = () => {
         background: '#0a3a6b',
       }}
     >
-      {/* Background: pulsing rings with tiny snow behind everything */}
+      {/* Background: pulsing rings with sparkles behind everything */}
       <HeroBackdrop />
 
       {/* Presenter(s): stand on the bottom edge, right half on desktop. */}
