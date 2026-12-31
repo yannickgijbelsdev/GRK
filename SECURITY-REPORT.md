@@ -17,6 +17,8 @@
 
 **Bijgewerkt:** 30-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds de vorige run (commit `1a69c1b`), en geen nieuwe commits op welke branch ook. Gitleaks is daarom niet opnieuw gedraaid: de volledige historie is in de vorige run gescand en sindsdien niet veranderd. Opnieuw gescand met pip-audit (alleen de bekende starlette-meldingen, bevinding 3) en de frontend-audit: `yarn audit --groups dependencies` ging van 1 kritiek / 20 hoog / 30 middel / 5 laag naar 1 / 21 / 34 / 5; het verschil zijn precies de vijf nieuwe adviezen van vandaag voor `html-minifier-terser`. Nieuw: **bevinding 16 (Info, aanbeveling)**. Geen nieuwe code-fixes, dus geen nieuwe build nodig. De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
 
+**Bijgewerkt:** 31-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds de vorige run (commit `1a69c1b`), en geen nieuwe commits op welke branch ook. Gitleaks is daarom niet opnieuw gedraaid: de volledige historie is eerder gescand en sindsdien niet veranderd. Semgrep kon zijn regelset niet downloaden (netwerk afgeschermd); de code is sinds de vorige review niet gewijzigd. pip-audit: alleen de bekende starlette-meldingen, bevinding 3. `yarn audit --groups dependencies` ging van 1 kritiek / 38 hoog / 36 middel / 5 laag naar 1 / 22 / 36 / 5 na de fix. Nieuw: **bevinding 17 (Info, opgelost: `ws` in de lockfile bijgewerkt)** en **bevinding 18 (Info, aanbeveling: drie extra html-minifier-terser-adviezen)**. Na de fix: `yarn install --frozen-lockfile` geslaagd, `yarn test` 4/4 geslaagd; `yarn build` (craco build + prerender) geslaagd, de prerender kon `clr.koodh.com` niet bereiken vanuit de testomgeving (zoals bij vorige runs). De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
+
 ## Samenvatting
 | Ernst | Aantal | Opgelost in deze branch |
 |---|---|---|
@@ -137,7 +139,20 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 - **Hoe zou een aanvaller dit gebruiken (concept):** alleen wie `public/index.html` zelf kan aanpassen (en dus al schrijfrechten op de repo heeft) kan HTML aanleveren die na het minifyen anders uitvalt dan bedoeld, of de build laten vastlopen. Voor bezoekers van de site is er vandaag geen aanvalspad.
 - **Fix (aanbeveling):** er bestaat nog geen versie met een fix, dus een `resolutions`-regel helpt niet; niets aangepast. Meenemen in de overstap van CRA naar Vite (Vite gebruikt html-minifier-terser standaard niet), of zodra er een gepatchte release is die versie via `resolutions` vastzetten. Tot dan in `public/index.html` geen ge-escapete `</script>`- of `</noscript>`-varianten en geen `javascript:`-achtige URL's toevoegen.
 
+### 17. [Info] Nieuwe adviezen voor `ws` in de dev- en testketen – OPGELOST (run 31-12-2026)
+- **Bestand:** `frontend/yarn.lock` (`ws@^7.4.6` en `ws@^8.13.0`; komt binnen via `react-scripts` → `webpack-dev-server` en via `jest` → `jsdom`)
+- **Wat is het risico?** Op 30 en 31-12-2026 gepubliceerd, volgens de advisories "hoog": GHSA-rx28-c24h-x234 (geheugen opgebruiken via vastgehouden buffers), GHSA-w7p6-25gg-jppr (crash door een onopgevangen TypeError bij het parsen van frames), GHSA-25qv-j4h4-x525 (event loop blokkeren bij het parsen van frames) en GHSA-8862-65x6-997w (decompressie die niet stopt nadat de limiet overschreden is). Alle gaan over denial of service op een WebSocket-verbinding. In deze repo zit `ws` alleen in de devserver (`yarn start`) en in de testomgeving (jsdom). Het komt niet in de bundel die bezoekers krijgen en draait niet in productie. Daarom Info.
+- **Hoe zou een aanvaller dit gebruiken (concept):** alleen tegen een ontwikkelaar die de devserver op een netwerk draait: met gemanipuleerde WebSocket-frames het dev-proces laten vastlopen of crashen. Er is geen pad naar de live site.
+- **Fix:** in `frontend/yarn.lock` `ws` binnen dezelfde major opgetrokken: 7.5.14 → 7.5.16 en 8.23.1 → 8.23.4 (patchreleases; `package.json` is niet gewijzigd). `yarn audit` toont daarna geen `ws`-adviezen meer. `yarn install --frozen-lockfile`, `yarn test` en `yarn build` slagen.
+
+### 18. [Info] Drie extra adviezen voor html-minifier-terser, aanvulling op bevinding 16 – AANBEVELING (run 31-12-2026)
+- **Bestand:** `frontend/package.json` (`react-scripts 5.0.1` → `html-webpack-plugin 5` → `html-minifier-terser 6.1.0`)
+- **Wat is het risico?** Naast de vijf adviezen uit bevinding 16 staan er nu nog drie open voor alle versies t/m 8.0.0, alle drie zonder gepatchte versie: GHSA-fqqw-8w82-9whr (hoog volgens de advisory: template-injectie via ge-escapete template-delimiters), GHSA-xj2w-hgmw-33h3 (middel: XSS via CSS- en JavaScript-escapes in attributen) en GHSA-xwg2-h89f-j6f4 (middel: de standaard `ignoreCustomFragments` kunnen tekst binnen scripts verkeerd behandelen). Ze zijn kort na de vijf eerste gepubliceerd en stonden nog niet in het rapport van de vorige run. Net als bij bevinding 16 minifiet de build alleen het eigen `public/index.html`, zonder invoer van bezoekers of derden. De minifier draait niet in productie.
+- **Hoe zou een aanvaller dit gebruiken (concept):** alleen wie `public/index.html` zelf kan aanpassen (en dus al schrijfrechten op de repo heeft). Voor bezoekers is er geen aanvalspad.
+- **Fix (aanbeveling):** zelfde als bevinding 16: niets aan te passen zolang er geen gepatchte release is; meenemen in de overstap van CRA naar Vite.
+
 ## Build- en testresultaten – update 22-12-2026 (na merge van main + fix 9)
+- **Run 31-12-2026:** alleen `frontend/yarn.lock` gewijzigd (`ws`). `yarn install --frozen-lockfile` geslaagd (integriteit gecontroleerd), `yarn test` 4/4 geslaagd; `yarn build` (craco build + prerender) geslaagd, de prerender kon `clr.koodh.com` niet bereiken vanuit de testomgeving (zoals bij vorige runs). Backend niet gewijzigd.
 - **Run 25-12-2026 (na merge van main `9e697f5`):** `yarn install --frozen-lockfile` en `CI=true yarn build` (craco build + prerender): **geslaagd**. De prerender kon `clr.koodh.com` niet bereiken vanuit de testomgeving en schreef 0 snapshots; dat is een beperking van de sandbox. Backend ongewijzigd.
 - **Run 24-12-2026 (na merge van main `3be73ba`):** `yarn install --frozen-lockfile` en `yarn build` (craco build + prerender) in een kopie: **Compiled successfully**. De prerender kon `clr.koodh.com` niet bereiken vanuit de testomgeving en schreef daarom 0 snapshots; dat is een beperking van de sandbox, geen fout in de code.
 - **Backend:** nieuwe venv, `pip install -r backend/requirements.txt` in orde. Smoke-test met FastAPI TestClient en een nagebootste Clara (geen verzoeken naar productie): bestaand artikel → 200 met redirect, onbekende slug → 200 (SPA), slug met newline → 200 (vóór de fix 500), onbekende categorie → 404.
@@ -161,6 +176,7 @@ De code zelf is in goede staat: de opkuis van 8 december (`a50052d`) heeft de op
 9. Bij het activeren van een CSP: Google Cast (gstatic.com), `clr.koodh.com` en `blob:` toelaten (bevinding 12).
 - Aanbeveling (run 29-12-2026): het nieuwe webpack-dev-middleware-advies (GHSA-g84c-rxfj-3j2c) meenemen in de overstap van CRA/`react-scripts` naar Vite.
 - Aanbeveling (run 30-12-2026): de nieuwe html-minifier-terser-adviezen (bevinding 16, nog zonder fix) meenemen in de overstap van CRA/`react-scripts` naar Vite.
+- Aanbeveling (run 31-12-2026): de drie extra html-minifier-terser-adviezen (bevinding 18, nog zonder fix) meenemen in de overstap van CRA/`react-scripts` naar Vite.
 
 ---
 ⚠️ Niet mergen of deployen zonder akkoord van Yannick.
