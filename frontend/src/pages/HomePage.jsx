@@ -37,13 +37,6 @@ const HomePage = () => {
       <Hero />
       {/* Hidden until the category has articles. */}
       <NewsSection
-        title="The Final Countdown"
-        category="the-final-countdown"
-        basePath="/the-final-countdown"
-        moreLabel="Meer The Final Countdown"
-        hideWhenEmpty
-      />
-      <NewsSection
         title="Sport op maandag"
         category="sport-op-maandag"
         basePath="/sport-op-maandag"
