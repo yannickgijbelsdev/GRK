@@ -18,7 +18,6 @@ import EventsTicketsListPage from './pages/EventsTicketsListPage';
 import ClubGenkOnStageListPage from './pages/ClubGenkOnStageListPage';
 import LevensloopGenkListPage from './pages/LevensloopGenkListPage';
 import SportOpMaandagListPage from './pages/SportOpMaandagListPage';
-import TheFinalCountdownListPage from './pages/TheFinalCountdownListPage';
 import PlaatPage from './pages/PlaatPage';
 import ProgrammingListPage from './pages/ProgrammingListPage';
 import ListenPage from './pages/ListenPage';
@@ -58,7 +57,8 @@ function App() {
                 <Route path="/nieuws/levensloop-genk/:id" element={<NewsDetailPage />} />
                 <Route path="/sport-op-maandag" element={<SportOpMaandagListPage />} />
                 <Route path="/sport-op-maandag/:id" element={<NewsDetailPage />} />
-                <Route path="/the-final-countdown" element={<TheFinalCountdownListPage />} />
+                {/* The Final Countdown (New Year's Eve) is over: old article links open under /nieuws. */}
+                <Route path="/the-final-countdown" element={<Navigate to="/" replace />} />
                 <Route path="/the-final-countdown/:id" element={<NewsDetailPage />} />
                 <Route path="/plaat" element={<PlaatPage />} />
                 <Route path="/tickets" element={<Navigate to="/events-tickets" replace />} />
